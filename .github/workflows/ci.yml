@@ -23,6 +23,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Generate Prisma Client
+        run: npx prisma generate
       - name: Run foundation tests
         run: npm test
       - name: Check TypeScript

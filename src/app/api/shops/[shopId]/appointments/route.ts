@@ -85,28 +85,3 @@ export async function POST(request: Request, context: RouteContext) {
   }
 }
 
-export async function PATCH(request: Request, context: RouteContext) {
-  try {
-    const { shopId, appointmentId } = await context.params;
-    const tenant = await requireCurrentShopContext({ shopId, allowedRoles: appointmentRoles });
-    const input = updateSchema.parse(await request.json());
-    const appointment = await updateAppointment(tenant, appointmentId, {
-      ...input,
-      ...(input.startsAt ? { startsAt: new Date(input.startsAt) } : {})
-    });
-    return NextResponse.json({ appointment });
-  } catch (error) {
-    return handleError(error);
-  }
-}
-
-export async function DELETE(_request: Request, context: RouteContext) {
-  try {
-    const { shopId, appointmentId } = await context.params;
-    const tenant = await requireCurrentShopContext({ shopId, allowedRoles: appointmentRoles });
-    const appointment = await cancelAppointment(tenant, appointmentId);
-    return NextResponse.json({ appointment });
-  } catch (error) {
-    return handleError(error);
-  }
-}

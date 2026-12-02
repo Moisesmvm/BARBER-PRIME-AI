@@ -52,3 +52,19 @@ test("appointment service checks tenant ownership and overlapping bookings", () 
   assert.match(appointmentService, /professionalId:\s*input\.professionalId/);
   assert.match(appointmentService, /TransactionIsolationLevel\.Serializable/);
 });
+
+test("customer and service data access always uses the authorized shop scope", () => {
+  const customerService = readFileSync(
+    new URL("../src/modules/customers/customer.service.ts", import.meta.url),
+    "utf8"
+  );
+  const serviceService = readFileSync(
+    new URL("../src/modules/services/service.service.ts", import.meta.url),
+    "utf8"
+  );
+  assert.match(customerService, /shopId:\s*context\.shopId/);
+  assert.match(customerService, /take:\s*100/);
+  assert.match(serviceService, /shopId:\s*context\.shopId/);
+  assert.match(serviceService, /durationMin/);
+  assert.match(serviceService, /priceCents/);
+});

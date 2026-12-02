@@ -157,7 +157,8 @@ test("appointment operations expose tenant-scoped listing, rescheduling and canc
   assert.match(service, /APPOINTMENT_UPDATED/);
   assert.match(service, /APPOINTMENT_CANCELLED/);
   assert.match(route, /export async function GET/);
-  assert.match(route, /export async function PATCH/);
-  assert.match(route, /export async function DELETE/);
+  const itemRoute = readFileSync(new URL("../src/app/api/shops/[shopId]/appointments/[appointmentId]/route.ts", import.meta.url), "utf8");
+  assert.match(itemRoute, /export async function PATCH/);
+  assert.match(itemRoute, /export async function DELETE/);
   assert.match(route, /requireCurrentShopContext/);
 });

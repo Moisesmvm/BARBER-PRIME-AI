@@ -85,7 +85,7 @@ Cada marco só muda para VALIDADO quando houver:
 - Limitação distribuída de tentativas de login e testes de integração de autenticação.
 - Proteger todas as páginas e rotas de negócio usando a sessão validada.
 - Rotas de login/logout/consulta de sessão criadas; proteger as rotas de negócio e integrar a interface ainda está pendente.
-- Migration SQL da tabela Session criada; ainda não aplicada em banco. Migration inicial completa do schema e seed continuam pendentes.
+- Migrations SQL do schema inicial e da tabela Session criadas; ainda não aplicadas em banco. Seed continua pendente.
 - Testes de integração com PostgreSQL, incluindo concorrência e isolamento entre organizações.
 - Execução confirmada de typecheck, lint, testes, Prisma validate e build.
 - Disponibilidade/expediente de profissionais e regras de feriados/pausas.
@@ -117,3 +117,13 @@ Cada marco só muda para VALIDADO quando houver:
 - [x] Criação de sessão após bootstrap.
 - [ ] Teste de integração concorrente no PostgreSQL e validação de ponta a ponta.
 - [ ] Remover o segredo de bootstrap do ambiente após o primeiro uso.
+
+
+### Complemento — banco de dados
+
+- [x] Migration inicial PostgreSQL para o schema SaaS atual.
+- [x] Migration incremental para sessões.
+- [x] Arquivo migration_lock.toml para PostgreSQL.
+- [x] Orientação de baseline para bancos preexistentes.
+- [ ] Validar migrations com Prisma CLI e PostgreSQL real.
+- [ ] Criar seed de desenvolvimento seguro e idempotente.

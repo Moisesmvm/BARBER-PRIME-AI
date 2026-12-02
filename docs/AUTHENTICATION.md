@@ -62,3 +62,15 @@ Exemplo de corpo JSON:
 ```
 
 Envie o segredo somente por HTTPS e nunca o coloque no código, no navegador, em logs ou no Git. Remova `BARBER_PRIME_BOOTSTRAP_SECRET` do ambiente imediatamente após criar o proprietário. O endpoint retorna 404 quando o segredo não está configurado. A proteção contra múltiplas chamadas simultâneas usa transação serializável; conflitos devem ser tratados como tentativa já utilizada e verificados no banco antes de repetir.
+
+
+## Histórico de migrations e bancos existentes
+
+A branch inclui uma migration inicial do schema atual e uma migration posterior para sessões. Em banco PostgreSQL novo, configure `DATABASE_URL` e execute:
+
+```powershell
+npx prisma migrate deploy
+npx prisma generate
+```
+
+Em banco que já recebeu tabelas por `prisma db push` ou por outro processo, **não execute migrate deploy diretamente**: a migration inicial tentará criar tabelas que podem já existir. Primeiro faça backup, compare o schema real com a migration inicial e execute um procedimento de baseline controlado (`prisma migrate resolve --applied 20261202190000_init`) somente depois de confirmar que todas as tabelas, índices, enums e constraints da migration já existem. Em seguida aplique a migration de sessões. Nunca use baseline para ocultar diferenças.

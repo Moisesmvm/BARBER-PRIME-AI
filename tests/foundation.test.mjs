@@ -130,3 +130,18 @@ test("tenant context can derive identity directly from the authenticated server 
   assert.match(tenantGuard, /requireCurrentTenantContext/);
   assert.match(tenantGuard, /authenticatedUserId:\s*user\.id/);
 });
+
+
+test("tenant-scoped customer, service and appointment routes require the server session", () => {
+  const customers = readFileSync(new URL("../src/app/api/shops/[shopId]/customers/route.ts", import.meta.url), "utf8");
+  const services = readFileSync(new URL("../src/app/api/shops/[shopId]/services/route.ts", import.meta.url), "utf8");
+  const appointments = readFileSync(new URL("../src/app/api/shops/[shopId]/appointments/route.ts", import.meta.url), "utf8");
+  for (const route of [customers, services, appointments]) {
+    assert.match(route, /requireCurrentShopContext/);
+    assert.match(route, /params: Promise/);
+  }
+  assert.match(customers, /createCustomer/);
+  assert.match(services, /createService/);
+  assert.match(appointments, /createAppointment/);
+  assert.match(appointments, /startsAt: z\.string\(\)\.datetime/);
+});

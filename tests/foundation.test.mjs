@@ -122,3 +122,11 @@ test("database migrations define the baseline schema before sessions", () => {
   assert.match(sessionsMigration, /CREATE TABLE "Session"/);
   assert.match(sessionsMigration, /REFERENCES "User"\("id"\)/);
 });
+
+
+test("tenant context can derive identity directly from the authenticated server session", () => {
+  const tenantGuard = readFileSync(new URL("../src/lib/tenant-context.ts", import.meta.url), "utf8");
+  assert.match(tenantGuard, /getAuthenticatedUser/);
+  assert.match(tenantGuard, /requireCurrentTenantContext/);
+  assert.match(tenantGuard, /authenticatedUserId:\s*user\.id/);
+});

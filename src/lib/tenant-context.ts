@@ -1,4 +1,5 @@
 import { MemberRole } from "@prisma/client";
+import { getAuthenticatedUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export class TenantAccessError extends Error {
@@ -81,3 +82,25 @@ export const MANAGEMENT_ROLES: MemberRole[] = [
   MemberRole.OWNER,
   MemberRole.MANAGER
 ];
+
+
+export type CurrentTenantContextInput = Omit<TenantContextInput, "authenticatedUserId">;
+
+/**
+ * Obtém a identidade diretamente da sessão HttpOnly validada no servidor.
+ * Use esta função nas Server Actions e Route Handlers; nunca aceite userId
+ * enviado pelo navegador para decidir o tenant ou o papel do usuário.
+ */
+export async function requireCurrentTenantContext(
+  input: CurrentTenantContextInput
+): Promise<TenantContext> {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    throw new TenantAccessError("Sua sessão expirou. Entre novamente.");
+  }
+
+  return requireTenantContext({
+    ...input,
+    authenticatedUserId: user.id
+  });
+}

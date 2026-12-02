@@ -37,3 +37,28 @@ npx prisma generate
 ```
 
 Não execute `prisma db push` em produção. A migration ainda não foi aplicada a nenhum banco por esta entrega.
+
+## Primeiro proprietário (bootstrap protegido)
+
+A rota `POST /api/setup/owner` permite criar a primeira organização, unidade, conta OWNER e membership em uma única transação. Ela só funciona quando:
+
+- `BARBER_PRIME_BOOTSTRAP_SECRET` está configurado com pelo menos 32 caracteres aleatórios;
+- o cabeçalho `Authorization: Bearer <segredo>` corresponde ao segredo;
+- ainda não existe nenhum usuário no banco.
+
+O endpoint cria uma sessão para o proprietário após a transação. A criação do primeiro proprietário é bloqueada depois que qualquer usuário existir.
+
+Exemplo de corpo JSON:
+
+```json
+{
+  "ownerName": "Nome do proprietário",
+  "ownerEmail": "proprietario@exemplo.com",
+  "ownerPassword": "uma-senha-forte-com-12-ou-mais",
+  "organizationName": "Minha Barbearia",
+  "shopName": "Unidade Centro",
+  "phone": "84999999999"
+}
+```
+
+Envie o segredo somente por HTTPS e nunca o coloque no código, no navegador, em logs ou no Git. Remova `BARBER_PRIME_BOOTSTRAP_SECRET` do ambiente imediatamente após criar o proprietário. O endpoint retorna 404 quando o segredo não está configurado. A proteção contra múltiplas chamadas simultâneas usa transação serializável; conflitos devem ser tratados como tentativa já utilizada e verificados no banco antes de repetir.

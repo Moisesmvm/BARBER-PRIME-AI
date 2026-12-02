@@ -66,3 +66,22 @@ Cada marco só muda para VALIDADO quando houver:
 4. Build de produção aprovado.
 5. Testes de autorização e tenant quando houver dados de clientes.
 6. Evidência do resultado e lista de limitações conhecidas.
+
+## Situação real em 2026-12-02
+
+### Implementado no código — ainda sem validação de execução
+- Modelo de dados para usuários, organizações, unidades, membros, papéis, profissionais e trilha de auditoria.
+- Cliente Prisma compartilhado no servidor.
+- Verificação de acesso por organização/unidade, condicionada a receber a identidade de uma sessão autenticada.
+- Serviços de cadastro/listagem de clientes e serviços, sempre limitados à unidade autorizada.
+- Serviço de criação de agendamento com validação de pertencimento, duração calculada pelo serviço, verificação de sobreposição e transação serializável.
+- Testes estruturais para conferir a presença dessas proteções.
+- CI atualizado para gerar o Prisma Client antes das verificações.
+
+### Ainda pendente
+- Provedor real de autenticação e sessões.
+- Rotas protegidas e integração da interface com os serviços.
+- Migração de banco gerada e aplicada em ambiente de desenvolvimento.
+- Testes de integração com PostgreSQL, incluindo concorrência e isolamento entre organizações.
+- Execução confirmada de typecheck, lint, testes, Prisma validate e build.
+- Disponibilidade/expediente de profissionais e regras de feriados/pausas.

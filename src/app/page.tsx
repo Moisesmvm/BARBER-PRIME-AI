@@ -18,7 +18,7 @@ const appointments = [
 export default function DashboardPage() {
   return <div className="space-y-8">
     <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div><div className="mb-2 flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /><span className="text-[10px] font-bold tracking-[0.2em] text-stone-500">PAINEL DE CONTROLE</span></div><h2 className="text-2xl font-semibold tracking-tight text-ink md:text-[30px]">Bom dia, administrador.</h2><p className="mt-1.5 text-sm text-muted">Acompanhe o desempenho da sua barbearia.</p></div>
+      <div><div className="mb-2 flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /><span className="text-[10px] font-bold tracking-[0.2em] text-stone-500">PAINEL DE CONTROLE</span></div><h2 className="text-2xl font-semibold tracking-tight text-ink md:text-[30px]">Olá, administrador.</h2><p className="mt-1.5 text-sm text-muted">Acompanhe o desempenho da sua barbearia.</p></div>
       <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-stone-700"><Plus size={16} /> Novo agendamento</button>
     </section>
 
@@ -36,7 +36,7 @@ export default function DashboardPage() {
       </article>
 
       <article className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-soft md:p-6">
-        <div className="flex items-center justify-between"><div><h3 className="text-sm font-semibold text-ink">Resumo de hoje</h3><p className="mt-1 text-xs text-muted">Quarta-feira, 2 de dezembro</p></div><span className="rounded-xl bg-stone-100 p-2.5 text-stone-600"><Clock3 size={17} /></span></div>
+        <div className="flex items-center justify-between"><div><h3 className="text-sm font-semibold text-ink">Resumo de hoje</h3><p className="mt-1 text-xs text-muted">Acompanhamento do dia</p></div><span className="rounded-xl bg-stone-100 p-2.5 text-stone-600"><Clock3 size={17} /></span></div>
         <div className="mt-6 space-y-5">
           {[{ label: "Agendamentos", value: "18", detail: "12 concluídos" }, { label: "Em atendimento", value: "02", detail: "Neste momento" }, { label: "Aguardando confirmação", value: "04", detail: "Precisam de atenção" }].map((item) => <div key={item.label} className="flex items-center justify-between border-b border-stone-100 pb-4 last:border-0 last:pb-0"><div><p className="text-xs font-medium text-ink">{item.label}</p><p className="mt-1 text-[10px] text-muted">{item.detail}</p></div><strong className="text-xl font-semibold text-ink">{item.value}</strong></div>)}
         </div>

@@ -145,3 +145,19 @@ test("tenant-scoped customer, service and appointment routes require the server 
   assert.match(appointments, /createAppointment/);
   assert.match(appointments, /startsAt: z\.string\(\)\.datetime/);
 });
+
+
+test("appointment operations expose tenant-scoped listing, rescheduling and cancellation with audit events", () => {
+  const service = readFileSync(new URL("../src/modules/appointments/appointment.service.ts", import.meta.url), "utf8");
+  const route = readFileSync(new URL("../src/app/api/shops/[shopId]/appointments/route.ts", import.meta.url), "utf8");
+  assert.match(service, /export async function listAppointments/);
+  assert.match(service, /export async function updateAppointment/);
+  assert.match(service, /export async function cancelAppointment/);
+  assert.match(service, /shopId:\s*context\.shopId/);
+  assert.match(service, /APPOINTMENT_UPDATED/);
+  assert.match(service, /APPOINTMENT_CANCELLED/);
+  assert.match(route, /export async function GET/);
+  assert.match(route, /export async function PATCH/);
+  assert.match(route, /export async function DELETE/);
+  assert.match(route, /requireCurrentShopContext/);
+});

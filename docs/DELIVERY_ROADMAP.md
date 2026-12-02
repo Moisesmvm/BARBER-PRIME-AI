@@ -135,3 +135,16 @@ Cada marco só muda para VALIDADO quando houver:
 - [x] `requireCurrentTenantContext` obtém o usuário por meio da sessão HttpOnly validada no servidor e só então verifica membership/unidade.
 - [ ] Migrar todos os handlers/serviços de negócio para usar exclusivamente esse helper antes de expor endpoints.
 - [ ] Adicionar testes de integração de isolamento entre duas organizações.
+
+
+### Atualização — primeiras rotas operacionais (2026-12-02)
+
+- [x] Resolver unidade e organização a partir da sessão atual, sem confiar em organizationId informado pelo navegador.
+- [x] GET/POST de clientes por unidade, com validação e tratamento de telefone duplicado.
+- [x] GET/POST de serviços por unidade, com restrição de papel para cadastro.
+- [x] POST de agendamentos por unidade, com validação de payload e regra de conflito existente no serviço.
+- [x] Testes estruturais das rotas tenant-scoped.
+- [ ] Validar comportamento das rotas com PostgreSQL real e sessão/cookies de ponta a ponta.
+- [ ] Adicionar GET/listagem, remarcação e cancelamento de agendamentos.
+- [ ] Implementar expediente, pausas, feriados, bloqueios e disponibilidade do profissional.
+- [ ] Integrar as telas do painel com estas APIs; os indicadores atuais continuam demonstrativos.

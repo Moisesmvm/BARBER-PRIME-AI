@@ -17,9 +17,9 @@
 - [ ] Corrigir erros encontrados e registrar evidências.
 
 ### Marco 1 — Base real de SaaS
-- Autenticação e sessões no servidor.
-- Organizações, unidades, membros e papéis.
-- Contexto tenant obrigatório em todas as operações.
+- [x] Base de autenticação e sessões persistidas no servidor (implementada; ainda sem validação de execução).
+- [ ] Organizações, unidades, membros e papéis com onboarding seguro do proprietário.
+- [ ] Contexto tenant obrigatório em todas as operações e rotas.
 - Testes de isolamento com duas organizações.
 - Migrações versionadas e seed de desenvolvimento.
 
@@ -79,9 +79,29 @@ Cada marco só muda para VALIDADO quando houver:
 - CI atualizado para gerar o Prisma Client antes das verificações.
 
 ### Ainda pendente
-- Provedor real de autenticação e sessões.
-- Rotas protegidas e integração da interface com os serviços.
-- Migração de banco gerada e aplicada em ambiente de desenvolvimento.
+- Fluxo seguro de criação inicial do proprietário, convite e recuperação de senha.
+- Limitação distribuída de tentativas de login e testes de integração de autenticação.
+- Proteger todas as páginas e rotas de negócio usando a sessão validada.
+- Rotas de login/logout/consulta de sessão criadas; proteger as rotas de negócio e integrar a interface ainda está pendente.
+- Migration SQL da tabela Session criada; ainda não aplicada em banco. Migration inicial completa do schema e seed continuam pendentes.
 - Testes de integração com PostgreSQL, incluindo concorrência e isolamento entre organizações.
 - Execução confirmada de typecheck, lint, testes, Prisma validate e build.
 - Disponibilidade/expediente de profissionais e regras de feriados/pausas.
+
+
+## Atualização de autenticação — 2026-12-02
+
+**Implementado no repositório (não equivale a validado):**
+- Modelo Prisma `Session` com token hash único, validade, revogação e vínculo com usuário.
+- Migration SQL para criar a tabela de sessões.
+- Hash de senha com scrypt e salt aleatório.
+- Cookie de sessão HttpOnly, SameSite=Lax e Secure em produção.
+- Rotas POST login, POST logout e GET session.
+- Testes estruturais para conferir os controles principais.
+
+**Bloqueios/pendências de validação:**
+- Não foi executado typecheck, lint, testes, Prisma validate ou build neste ambiente.
+- Migration não foi aplicada a banco algum.
+- Não existe onboarding seguro para criar o primeiro proprietário; por isso ainda não há como entrar em uma instalação vazia sem provisionar um usuário por procedimento administrativo seguro.
+- Login ainda precisa de rate limit distribuído e testes contra abuso.
+- Páginas e rotas de negócio ainda não estão protegidas automaticamente por esta entrega.

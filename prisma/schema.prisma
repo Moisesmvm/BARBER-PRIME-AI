@@ -15,57 +15,124 @@ enum AppointmentStatus {
   NO_SHOW
 }
 
+enum MemberRole {
+  PLATFORM_ADMIN
+  OWNER
+  MANAGER
+  BARBER
+  RECEPTIONIST
+}
+
+model User {
+  id           String           @id @default(cuid())
+  name         String
+  email        String           @unique
+  passwordHash String?
+  active       Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  memberships  Membership[]
+  professional Professional?
+  auditEvents  AuditEvent[]     @relation("AuditActor")
+
+  @@index([active, email])
+}
+
 model Organization {
-  id        String      @id @default(cuid())
-  name      String
-  slug      String      @unique
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-  shops     BarberShop[]
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  shops       BarberShop[]
+  memberships Membership[]
+  auditEvents AuditEvent[]
+
+  @@index([createdAt])
 }
 
 model BarberShop {
-  id             String        @id @default(cuid())
+  id             String          @id @default(cuid())
   organizationId String
   name           String
   phone          String?
-  timezone       String        @default("America/Fortaleza")
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  timezone       String          @default("America/Fortaleza")
+  active         Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  memberships    Membership[]
   services       Service[]
   customers      Customer[]
+  professionals  Professional[]
   appointments   Appointment[]
+  auditEvents    AuditEvent[]
 
-  @@index([organizationId])
+  @@unique([organizationId, id])
+  @@index([organizationId, active])
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  userId         String
+  organizationId String
+  shopId         String?
+  role           MemberRole   @default(BARBER)
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  shop           BarberShop?  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId, role, active])
+  @@index([shopId, active])
+}
+
+model Professional {
+  id           String        @id @default(cuid())
+  shopId       String
+  userId       String?       @unique
+  displayName  String
+  specialty    String?
+  commissionBps Int          @default(0)
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  shop         BarberShop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+
+  @@index([shopId, active])
 }
 
 model Service {
-  id          String      @id @default(cuid())
-  shopId      String
-  name        String
-  description String?
-  durationMin Int
-  priceCents  Int
-  active      Boolean     @default(true)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  shop        BarberShop  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  id           String        @id @default(cuid())
+  shopId       String
+  name         String
+  description  String?
+  durationMin  Int
+  priceCents   Int
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  shop         BarberShop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
   appointments Appointment[]
 
   @@index([shopId, active])
 }
 
 model Customer {
-  id          String        @id @default(cuid())
-  shopId      String
-  name        String
-  phone       String
-  email       String?
-  notes       String?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  shop        BarberShop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  id           String        @id @default(cuid())
+  shopId       String
+  name         String
+  phone        String
+  email        String?
+  notes        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  shop         BarberShop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
   appointments Appointment[]
 
   @@unique([shopId, phone])
@@ -73,20 +140,42 @@ model Customer {
 }
 
 model Appointment {
-  id         String            @id @default(cuid())
-  shopId     String
-  customerId String
-  serviceId  String
-  startsAt   DateTime
-  endsAt     DateTime
-  status     AppointmentStatus @default(SCHEDULED)
-  notes      String?
-  createdAt  DateTime          @default(now())
-  updatedAt  DateTime          @updatedAt
-  shop       BarberShop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  customer   Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  service    Service            @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  id             String            @id @default(cuid())
+  shopId         String
+  customerId     String
+  serviceId      String
+  professionalId String?
+  startsAt       DateTime
+  endsAt         DateTime
+  status         AppointmentStatus @default(SCHEDULED)
+  notes          String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  shop           BarberShop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer       Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  service        Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  professional   Professional?     @relation(fields: [professionalId], references: [id], onDelete: SetNull)
 
   @@index([shopId, startsAt])
   @@index([customerId, startsAt])
+  @@index([professionalId, startsAt])
+}
+
+model AuditEvent {
+  id             String        @id @default(cuid())
+  organizationId String
+  shopId         String?
+  actorUserId    String?
+  action         String
+  resourceType   String
+  resourceId     String?
+  metadata       Json?
+  createdAt      DateTime      @default(now())
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  shop           BarberShop?   @relation(fields: [shopId], references: [id], onDelete: SetNull)
+  actor          User?         @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([shopId, createdAt])
+  @@index([actorUserId, createdAt])
 }

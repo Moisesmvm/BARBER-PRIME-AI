@@ -33,10 +33,11 @@ export async function PATCH(request: Request, context: RouteContext) {
     const { shopId, appointmentId } = await context.params;
     const tenant = await requireCurrentShopContext({ shopId, allowedRoles: appointmentRoles });
     const input = updateSchema.parse(await request.json());
-    const appointment = await updateAppointment(tenant, appointmentId, {
+    const updateInput = {
       ...input,
       ...(input.startsAt ? { startsAt: new Date(input.startsAt) } : {})
-    });
+    };
+    const appointment = await updateAppointment(tenant, appointmentId, updateInput);
     return NextResponse.json({ appointment });
   } catch (error) {
     return handleError(error);

@@ -104,3 +104,21 @@ test("first-owner bootstrap is secret-protected and one-time", () => {
   assert.match(bootstrap, /TransactionIsolationLevel\.Serializable/);
   assert.match(bootstrap, /OWNER_BOOTSTRAPPED/);
 });
+
+
+test("database migrations define the baseline schema before sessions", () => {
+  const initialMigration = readFileSync(
+    new URL("../prisma/migrations/20261202190000_init/migration.sql", import.meta.url),
+    "utf8"
+  );
+  const sessionsMigration = readFileSync(
+    new URL("../prisma/migrations/20261202210000_add_sessions/migration.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(initialMigration, /CREATE TABLE "User"/);
+  assert.match(initialMigration, /CREATE TABLE "Organization"/);
+  assert.match(initialMigration, /CREATE TABLE "Appointment"/);
+  assert.match(initialMigration, /CREATE TYPE "MemberRole"/);
+  assert.match(sessionsMigration, /CREATE TABLE "Session"/);
+  assert.match(sessionsMigration, /REFERENCES "User"\("id"\)/);
+});

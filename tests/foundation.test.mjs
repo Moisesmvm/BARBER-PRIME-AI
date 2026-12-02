@@ -25,3 +25,30 @@ test("customer and appointment records are scoped to a shop", () => {
   assert.match(prismaSchema, /model Appointment/);
   assert.match(prismaSchema, /@@index\(\[shopId, startsAt\]\)/);
 });
+
+test("membership, staff and audit records exist in the SaaS model", () => {
+  assert.match(prismaSchema, /enum MemberRole/);
+  assert.match(prismaSchema, /model Membership/);
+  assert.match(prismaSchema, /model Professional/);
+  assert.match(prismaSchema, /model AuditEvent/);
+});
+
+test("tenant guard derives access from an authenticated server identity", () => {
+  const tenantGuard = readFileSync(new URL("../src/lib/tenant-context.ts", import.meta.url), "utf8");
+  assert.match(tenantGuard, /authenticatedUserId/);
+  assert.match(tenantGuard, /userId:\s*authenticatedUserId/);
+  assert.match(tenantGuard, /organizationId/);
+  assert.match(tenantGuard, /shopId/);
+  assert.match(tenantGuard, /active:\s*true/);
+});
+
+test("appointment service checks tenant ownership and overlapping bookings", () => {
+  const appointmentService = readFileSync(
+    new URL("../src/modules/appointments/appointment.service.ts", import.meta.url),
+    "utf8"
+  );
+  assert.match(appointmentService, /shopId:\s*context\.shopId/);
+  assert.match(appointmentService, /customerId:\s*input\.customerId/);
+  assert.match(appointmentService, /professionalId:\s*input\.professionalId/);
+  assert.match(appointmentService, /TransactionIsolationLevel\.Serializable/);
+});

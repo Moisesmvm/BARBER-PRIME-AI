@@ -18,7 +18,8 @@
 
 ### Marco 1 — Base real de SaaS
 - [x] Base de autenticação e sessões persistidas no servidor (implementada; ainda sem validação de execução).
-- [ ] Organizações, unidades, membros e papéis com onboarding seguro do proprietário.
+- [x] Criação transacional da primeira organização, unidade e membership OWNER por bootstrap protegido.
+- [ ] Gestão de convites, membros e papéis.
 - [ ] Contexto tenant obrigatório em todas as operações e rotas.
 - Testes de isolamento com duas organizações.
 - Migrações versionadas e seed de desenvolvimento.
@@ -79,7 +80,8 @@ Cada marco só muda para VALIDADO quando houver:
 - CI atualizado para gerar o Prisma Client antes das verificações.
 
 ### Ainda pendente
-- Fluxo seguro de criação inicial do proprietário, convite e recuperação de senha.
+- [x] Fluxo protegido e de uso único para criação do primeiro proprietário, organização e unidade (ainda sem teste de execução).
+- [ ] Convites para membros e recuperação de senha.
 - Limitação distribuída de tentativas de login e testes de integração de autenticação.
 - Proteger todas as páginas e rotas de negócio usando a sessão validada.
 - Rotas de login/logout/consulta de sessão criadas; proteger as rotas de negócio e integrar a interface ainda está pendente.
@@ -105,3 +107,13 @@ Cada marco só muda para VALIDADO quando houver:
 - Não existe onboarding seguro para criar o primeiro proprietário; por isso ainda não há como entrar em uma instalação vazia sem provisionar um usuário por procedimento administrativo seguro.
 - Login ainda precisa de rate limit distribuído e testes contra abuso.
 - Páginas e rotas de negócio ainda não estão protegidas automaticamente por esta entrega.
+
+
+### Complemento — primeiro proprietário
+
+- [x] Endpoint de bootstrap protegido por segredo de ambiente.
+- [x] Bloqueio após a existência de qualquer usuário.
+- [x] Criação transacional de organização, unidade, usuário OWNER, membership e evento de auditoria.
+- [x] Criação de sessão após bootstrap.
+- [ ] Teste de integração concorrente no PostgreSQL e validação de ponta a ponta.
+- [ ] Remover o segredo de bootstrap do ambiente após o primeiro uso.

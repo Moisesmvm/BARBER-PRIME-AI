@@ -68,3 +68,25 @@ test("customer and service data access always uses the authorized shop scope", (
   assert.match(serviceService, /durationMin/);
   assert.match(serviceService, /priceCents/);
 });
+
+
+test("authentication persists only hashed session tokens and supports revocation", () => {
+  const auth = readFileSync(new URL("../src/lib/auth.ts", import.meta.url), "utf8");
+  assert.match(auth, /scrypt/);
+  assert.match(auth, /createHash\("sha256"\)/);
+  assert.match(auth, /httpOnly:\s*true/);
+  assert.match(auth, /sameSite:\s*"lax"/);
+  assert.match(auth, /revokedAt/);
+  assert.match(prismaSchema, /model Session/);
+  assert.match(prismaSchema, /tokenHash\s+String\s+@unique/);
+});
+
+test("authentication API exposes login, logout and session inspection", () => {
+  const login = readFileSync(new URL("../src/app/api/auth/login/route.ts", import.meta.url), "utf8");
+  const logout = readFileSync(new URL("../src/app/api/auth/logout/route.ts", import.meta.url), "utf8");
+  const session = readFileSync(new URL("../src/app/api/auth/session/route.ts", import.meta.url), "utf8");
+  assert.match(login, /verifyPassword/);
+  assert.match(login, /createUserSession/);
+  assert.match(logout, /destroyUserSession/);
+  assert.match(session, /getAuthenticatedUser/);
+});

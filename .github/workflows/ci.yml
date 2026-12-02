@@ -1,0 +1,36 @@
+name: Foundation CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Run foundation tests
+        run: npm test
+      - name: Check TypeScript
+        run: npm run typecheck
+      - name: Run ESLint
+        run: npm run lint
+      - name: Validate Prisma schema
+        run: npm run db:validate
+      - name: Build production application
+        run: npm run build

@@ -69,6 +69,7 @@ model BarberShop {
   auditEvents    AuditEvent[]
 
   @@unique([organizationId, id])
+  @@index([organizationId])
   @@index([organizationId, active])
 }
 

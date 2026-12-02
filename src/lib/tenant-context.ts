@@ -104,3 +104,32 @@ export async function requireCurrentTenantContext(
     authenticatedUserId: user.id
   });
 }
+
+
+export type CurrentShopContextInput = {
+  shopId: string;
+  allowedRoles?: MemberRole[];
+};
+
+/** Resolve a unidade e sua organização a partir da sessão, sem confiar em organizationId enviado pelo navegador. */
+export async function requireCurrentShopContext(
+  input: CurrentShopContextInput
+): Promise<TenantContext> {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    throw new TenantAccessError("Sua sessão expirou. Entre novamente.");
+  }
+
+  const shop = await prisma.barberShop.findFirst({
+    where: { id: input.shopId, active: true },
+    select: { id: true, organizationId: true }
+  });
+  if (!shop) throw new TenantAccessError();
+
+  return requireTenantContext({
+    authenticatedUserId: user.id,
+    organizationId: shop.organizationId,
+    shopId: shop.id,
+    allowedRoles: input.allowedRoles
+  });
+}

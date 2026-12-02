@@ -108,7 +108,7 @@ export type UpdateAppointmentInput = {
   notes?: string | null;
 };
 
-const ACTIVE_APPOINTMENT_STATUSES = [
+const ACTIVE_APPOINTMENT_STATUSES: AppointmentStatus[] = [
   AppointmentStatus.SCHEDULED,
   AppointmentStatus.CONFIRMED
 ];

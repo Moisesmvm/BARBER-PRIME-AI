@@ -34,6 +34,7 @@ model User {
   memberships  Membership[]
   professional Professional?
   auditEvents  AuditEvent[]     @relation("AuditActor")
+  sessions     Session[]
 
   @@index([active, email])
 }
@@ -179,4 +180,18 @@ model AuditEvent {
   @@index([organizationId, createdAt])
   @@index([shopId, createdAt])
   @@index([actorUserId, createdAt])
+}
+
+
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
 }

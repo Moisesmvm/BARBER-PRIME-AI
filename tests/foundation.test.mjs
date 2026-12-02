@@ -90,3 +90,17 @@ test("authentication API exposes login, logout and session inspection", () => {
   assert.match(logout, /destroyUserSession/);
   assert.match(session, /getAuthenticatedUser/);
 });
+
+
+test("first-owner bootstrap is secret-protected and one-time", () => {
+  const bootstrap = readFileSync(
+    new URL("../src/app/api/setup/owner/route.ts", import.meta.url),
+    "utf8"
+  );
+  assert.match(bootstrap, /BARBER_PRIME_BOOTSTRAP_SECRET/);
+  assert.match(bootstrap, /timingSafeEqual/);
+  assert.match(bootstrap, /tx\.user\.count\(\)/);
+  assert.match(bootstrap, /role:\s*"OWNER"/);
+  assert.match(bootstrap, /TransactionIsolationLevel\.Serializable/);
+  assert.match(bootstrap, /OWNER_BOOTSTRAPPED/);
+});

@@ -20,7 +20,8 @@
 - [x] Base de autenticação e sessões persistidas no servidor (implementada; ainda sem validação de execução).
 - [x] Criação transacional da primeira organização, unidade e membership OWNER por bootstrap protegido.
 - [ ] Gestão de convites, membros e papéis.
-- [ ] Contexto tenant obrigatório em todas as operações e rotas.
+- [x] Helper de contexto tenant que deriva a identidade da sessão no servidor disponível.
+- [ ] Aplicar o helper em todas as rotas e operações de negócio.
 - Testes de isolamento com duas organizações.
 - Migrações versionadas e seed de desenvolvimento.
 
@@ -127,3 +128,10 @@ Cada marco só muda para VALIDADO quando houver:
 - [x] Orientação de baseline para bancos preexistentes.
 - [ ] Validar migrations com Prisma CLI e PostgreSQL real.
 - [ ] Criar seed de desenvolvimento seguro e idempotente.
+
+
+### Complemento — identidade e tenant
+
+- [x] `requireCurrentTenantContext` obtém o usuário por meio da sessão HttpOnly validada no servidor e só então verifica membership/unidade.
+- [ ] Migrar todos os handlers/serviços de negócio para usar exclusivamente esse helper antes de expor endpoints.
+- [ ] Adicionar testes de integração de isolamento entre duas organizações.

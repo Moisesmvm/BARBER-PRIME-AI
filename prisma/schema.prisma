@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model Organization {
+  id        String      @id @default(cuid())
+  name      String
+  slug      String      @unique
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  shops     BarberShop[]
+}
+
+model BarberShop {
+  id             String        @id @default(cuid())
+  organizationId String
+  name           String
+  phone          String?
+  timezone       String        @default("America/Fortaleza")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  services       Service[]
+  customers      Customer[]
+  appointments   Appointment[]
+
+  @@index([organizationId])
+}
+
+model Service {
+  id          String      @id @default(cuid())
+  shopId      String
+  name        String
+  description String?
+  durationMin Int
+  priceCents  Int
+  active      Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  shop        BarberShop  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@index([shopId, active])
+}
+
+model Customer {
+  id          String        @id @default(cuid())
+  shopId      String
+  name        String
+  phone       String
+  email       String?
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  shop        BarberShop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@unique([shopId, phone])
+  @@index([shopId, name])
+}
+
+model Appointment {
+  id         String            @id @default(cuid())
+  shopId     String
+  customerId String
+  serviceId  String
+  startsAt   DateTime
+  endsAt     DateTime
+  status     AppointmentStatus @default(SCHEDULED)
+  notes      String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  shop       BarberShop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer   Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  service    Service            @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, startsAt])
+  @@index([customerId, startsAt])
+}

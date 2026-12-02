@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays, ChartNoAxesCombined, Scissors, Users, Wallet,
+  CalendarDays, BarChart3, Scissors, Users, Wallet,
   Package, Gift, Settings, Sparkles, LayoutDashboard, Menu, X
 } from "lucide-react";
 import { useState } from "react";
@@ -21,7 +21,7 @@ const groups = [
   ]},
   { label: "INTELIGÊNCIA", items: [
     { label: "Consultoria com IA", href: "/ia", icon: Sparkles },
-    { label: "Relatórios", href: "/relatorios", icon: ChartNoAxesCombined }
+    { label: "Relatórios", href: "/relatorios", icon: BarChart3 }
   ]}
 ];
 

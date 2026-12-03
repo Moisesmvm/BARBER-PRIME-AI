@@ -28,7 +28,7 @@ const managerRoles = [MemberRole.PLATFORM_ADMIN, MemberRole.OWNER, MemberRole.MA
 export async function GET(_request: Request, context: RouteContext) {
   try {
     const { shopId } = await context.params;
-    await requireCurrentShopContext({ shopId, allowedRoles: managerRoles });
+    await requireCurrentShopContext({ shopId, allowedRoles: [MemberRole.PLATFORM_ADMIN, MemberRole.OWNER, MemberRole.MANAGER, MemberRole.RECEPTIONIST, MemberRole.BARBER] });
     const [businessHours, professionalHours, shopBreaks, professionalBreaks, professionals] = await Promise.all([
       prisma.shopBusinessHour.findMany({ where: { shopId }, orderBy: [{ weekday: "asc" }, { startMinute: "asc" }] }),
       prisma.professionalBusinessHour.findMany({

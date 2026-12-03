@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 const scrypt = promisify(scryptCallback);
 const SESSION_COOKIE = "barber_prime_session";
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+type SessionCookieStore = Pick<Awaited<ReturnType<typeof cookies>>, "get" | "set" | "delete">;
 
 export type AuthenticatedUser = {
   id: string;
@@ -40,7 +41,7 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-export async function createUserSession(userId: string): Promise<void> {
+export async function createUserSession(userId: string, cookieStoreOverride?: SessionCookieStore): Promise<void> {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
 
@@ -48,7 +49,7 @@ export async function createUserSession(userId: string): Promise<void> {
     data: { userId, tokenHash: hashToken(token), expiresAt }
   });
 
-  const cookieStore = await cookies();
+  const cookieStore = cookieStoreOverride ?? await cookies();
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -58,8 +59,8 @@ export async function createUserSession(userId: string): Promise<void> {
   });
 }
 
-export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> {
-  const cookieStore = await cookies();
+export async function getAuthenticatedUser(cookieStoreOverride?: SessionCookieStore): Promise<AuthenticatedUser | null> {
+  const cookieStore = cookieStoreOverride ?? await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token || token.length > 128) return null;
 
@@ -84,8 +85,8 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
   };
 }
 
-export async function destroyUserSession(): Promise<void> {
-  const cookieStore = await cookies();
+export async function destroyUserSession(cookieStoreOverride?: SessionCookieStore): Promise<void> {
+  const cookieStore = cookieStoreOverride ?? await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
 
   if (token && token.length <= 128) {

@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { MemberRole, PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { requireTenantContext, TenantAccessError } from "@/lib/tenant-context";
 
-const prisma = new PrismaClient();
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error("DATABASE_URL is required for integration tests.");
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
 
 test("tenant authorization rejects cross-shop, cross-organization and unauthorized roles", async () => {
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;

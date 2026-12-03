@@ -15,6 +15,14 @@ enum AppointmentStatus {
   NO_SHOW
 }
 
+enum ScheduleBlockType {
+  BREAK
+  TIME_OFF
+  HOLIDAY
+  SPECIAL_CLOSURE
+  OTHER
+}
+
 enum MemberRole {
   PLATFORM_ADMIN
   OWNER
@@ -68,6 +76,9 @@ model BarberShop {
   professionals  Professional[]
   appointments   Appointment[]
   auditEvents    AuditEvent[]
+  businessHours  ShopBusinessHour[]
+  breaks         ShopBreak[]
+  scheduleBlocks ScheduleBlock[]
 
   @@unique([organizationId, id])
   @@index([organizationId])
@@ -105,6 +116,9 @@ model Professional {
   shop         BarberShop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
   user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   appointments Appointment[]
+  businessHours ProfessionalBusinessHour[]
+  breaks        ProfessionalBreak[]
+  scheduleBlocks ScheduleBlock[]
 
   @@index([shopId, active])
 }
@@ -182,6 +196,78 @@ model AuditEvent {
   @@index([actorUserId, createdAt])
 }
 
+
+model ShopBusinessHour {
+  id          String     @id @default(cuid())
+  shopId      String
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+  isClosed    Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  shop        BarberShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, weekday])
+}
+
+model ProfessionalBusinessHour {
+  id             String       @id @default(cuid())
+  professionalId String
+  weekday        Int
+  startMinute    Int
+  endMinute      Int
+  isDayOff       Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@index([professionalId, weekday])
+}
+
+model ShopBreak {
+  id          String     @id @default(cuid())
+  shopId      String
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+  title       String?
+  createdAt   DateTime   @default(now())
+  shop        BarberShop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, weekday])
+}
+
+model ProfessionalBreak {
+  id             String       @id @default(cuid())
+  professionalId String
+  weekday        Int
+  startMinute    Int
+  endMinute      Int
+  title          String?
+  createdAt      DateTime     @default(now())
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@index([professionalId, weekday])
+}
+
+model ScheduleBlock {
+  id             String            @id @default(cuid())
+  shopId         String
+  professionalId String?
+  startsAt       DateTime
+  endsAt         DateTime
+  type           ScheduleBlockType
+  title          String?
+  description    String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  shop           BarberShop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  professional   Professional?     @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, startsAt, endsAt])
+  @@index([professionalId, startsAt, endsAt])
+}
 
 model Session {
   id        String    @id @default(cuid())

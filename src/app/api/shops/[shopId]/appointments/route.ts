@@ -16,6 +16,25 @@ const appointmentSchema = z.object({
   notes: z.string().trim().max(1000).optional()
 });
 
+const listRangeSchema = z.object({
+  from: z.string().datetime({ offset: true }).optional(),
+  to: z.string().datetime({ offset: true }).optional()
+}).strict().superRefine((value, context) => {
+  if (Boolean(value.from) !== Boolean(value.to)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "Informe início e fim do período." });
+    return;
+  }
+  if (value.from && value.to) {
+    const from = new Date(value.from).getTime();
+    const to = new Date(value.to).getTime();
+    if (from >= to) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "O fim do período deve ser posterior ao início." });
+    } else if (to - from > 45 * 24 * 60 * 60 * 1000) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "O período máximo de consulta é de 45 dias." });
+    }
+  }
+});
+
 type RouteContext = { params: Promise<{ shopId: string }> };
 
 const appointmentRoles = [
@@ -46,15 +65,12 @@ export async function GET(request: Request, context: RouteContext) {
   try {
     const { shopId } = await context.params;
     const tenant = await requireCurrentShopContext({ shopId, allowedRoles: appointmentRoles });
-    const params = new URL(request.url).searchParams;
-    const fromValue = params.get("from");
-    const toValue = params.get("to");
-    const from = fromValue ? new Date(fromValue) : undefined;
-    const to = toValue ? new Date(toValue) : undefined;
-    if ((from && Number.isNaN(from.getTime())) || (to && Number.isNaN(to.getTime())) || (from && to && from > to)) {
-      return NextResponse.json({ error: "Período de consulta inválido." }, { status: 400 });
-    }
-    const appointments = await listAppointments(tenant, { from, to });
+    const params = Object.fromEntries(new URL(request.url).searchParams.entries());
+    const range = listRangeSchema.parse(params);
+    const appointments = await listAppointments(tenant, {
+      ...(range.from ? { from: new Date(range.from) } : {}),
+      ...(range.to ? { to: new Date(range.to) } : {})
+    });
     return NextResponse.json({ appointments });
   } catch (error) {
     return handleError(error);

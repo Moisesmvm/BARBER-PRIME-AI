@@ -227,3 +227,27 @@ test("schedule configuration is restricted to managers and appointments enforce 
   assert.match(appointmentService, /Horário fora do expediente/);
   assert.match(appointmentService, /Horário fora da jornada/);
 });
+
+
+test("schedule administration UI is connected to authenticated tenant APIs", () => {
+  const shopsRoute = readFileSync(new URL("../src/app/api/shops/route.ts", import.meta.url), "utf8");
+  const scheduleRoute = readFileSync(new URL("../src/app/api/shops/[shopId]/schedule/route.ts", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/app/agenda/configuracao/page.tsx", import.meta.url), "utf8");
+  const sidebar = readFileSync(new URL("../src/components/sidebar.tsx", import.meta.url), "utf8");
+  assert.match(shopsRoute, /getAuthenticatedUser/);
+  assert.match(shopsRoute, /memberships\.findMany/);
+  assert.match(scheduleRoute, /export async function GET/);
+  assert.match(scheduleRoute, /export async function PUT/);
+  assert.match(scheduleRoute, /professionalId: \{ in: professionalIds \}/);
+  assert.match(page, /\/api\/shops/);
+  assert.match(page, /Salvar expediente/);
+  assert.match(page, /Cadastrar bloqueio/);
+  assert.match(page, /Remover/);
+  assert.match(sidebar, /\/agenda\/configuracao/);
+});
+
+test("appointment collection route uses only shopId route params", () => {
+  const route = readFileSync(new URL("../src/app/api/shops/[shopId]/appointments/route.ts", import.meta.url), "utf8");
+  assert.match(route, /type RouteContext = \{ params: Promise<\{ shopId: string \}> \}/);
+  assert.doesNotMatch(route, /appointmentId/);
+});

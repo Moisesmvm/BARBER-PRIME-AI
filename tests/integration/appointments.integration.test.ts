@@ -137,6 +137,37 @@ test("appointment services enforce schedule, conflicts, rescheduling and cancell
     });
     assert.equal(moved.startsAt.toISOString(), "2026-12-08T14:00:00.000Z");
 
+    const concurrentResults = await Promise.allSettled([
+      createAppointment(context, {
+        customerId: customerOne.id,
+        serviceId: service.id,
+        professionalId: professional.id,
+        startsAt: new Date("2026-12-08T15:00:00.000Z")
+      }),
+      createAppointment(context, {
+        customerId: customerTwo.id,
+        serviceId: service.id,
+        professionalId: professional.id,
+        startsAt: new Date("2026-12-08T15:00:00.000Z")
+      })
+    ]);
+    assert.equal(
+      concurrentResults.filter((result) => result.status === "fulfilled").length,
+      1,
+      "exactly one concurrent booking may reserve the same professional and time"
+    );
+    assert.equal(
+      concurrentResults.filter((result) => result.status === "rejected").length,
+      1,
+      "the competing concurrent booking must be rejected"
+    );
+    const rejectedConcurrent = concurrentResults.find((result) => result.status === "rejected");
+    assert.ok(
+      rejectedConcurrent?.status === "rejected" &&
+      rejectedConcurrent.reason instanceof AppointmentRuleError,
+      "concurrent conflicts must be reported as a domain scheduling conflict"
+    );
+
     const cancelled = await cancelAppointment(context, first.id);
     assert.equal(cancelled.status, "CANCELLED");
 

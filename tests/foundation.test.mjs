@@ -235,7 +235,7 @@ test("schedule administration UI is connected to authenticated tenant APIs", () 
   const page = readFileSync(new URL("../src/app/agenda/configuracao/page.tsx", import.meta.url), "utf8");
   const sidebar = readFileSync(new URL("../src/components/sidebar.tsx", import.meta.url), "utf8");
   assert.match(shopsRoute, /getAuthenticatedUser/);
-  assert.match(shopsRoute, /memberships\.findMany/);
+  assert.match(shopsRoute, /prisma\.membership\.findMany/);
   assert.match(scheduleRoute, /export async function GET/);
   assert.match(scheduleRoute, /export async function PUT/);
   assert.match(scheduleRoute, /professionalId: \{ in: professionalIds \}/);

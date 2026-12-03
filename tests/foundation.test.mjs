@@ -274,3 +274,13 @@ test("calendar month loads all six visible weeks and preserves current slot whil
   assert.match(page, /currentStillMatches/);
   assert.match(page, /available\.push\(\{ startsAt: current\.startsAt/);
 });
+
+
+test("calendar renders and groups appointments using the shop timezone", () => {
+  const page = readFileSync(new URL("../src/app/agenda/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /dateKeyInTimezone/);
+  assert.match(page, /formatTime = \(value: string, timeZone = "America\/Fortaleza"\)/);
+  assert.match(page, /dateKeyInTimezone\(appointment\.startsAt, shop\?\.timezone/);
+  assert.match(page, /dateKeyInTimezone\(item\.startsAt, shop\?\.timezone/);
+  assert.match(page, /formatTime\(item\.startsAt, shop\?\.timezone/);
+});

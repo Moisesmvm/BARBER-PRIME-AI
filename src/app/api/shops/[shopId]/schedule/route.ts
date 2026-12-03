@@ -24,6 +24,39 @@ const bodySchema = z.object({
 
 const managerRoles = [MemberRole.PLATFORM_ADMIN, MemberRole.OWNER, MemberRole.MANAGER];
 
+
+export async function GET(_request: Request, context: RouteContext) {
+  try {
+    const { shopId } = await context.params;
+    await requireCurrentShopContext({ shopId, allowedRoles: managerRoles });
+    const [businessHours, professionalHours, shopBreaks, professionalBreaks, professionals] = await Promise.all([
+      prisma.shopBusinessHour.findMany({ where: { shopId }, orderBy: [{ weekday: "asc" }, { startMinute: "asc" }] }),
+      prisma.professionalBusinessHour.findMany({
+        where: { professional: { shopId } },
+        orderBy: [{ weekday: "asc" }, { startMinute: "asc" }],
+        include: { professional: { select: { id: true, displayName: true } } }
+      }),
+      prisma.shopBreak.findMany({ where: { shopId }, orderBy: [{ weekday: "asc" }, { startMinute: "asc" }] }),
+      prisma.professionalBreak.findMany({
+        where: { professional: { shopId } },
+        orderBy: [{ weekday: "asc" }, { startMinute: "asc" }],
+        include: { professional: { select: { id: true, displayName: true } } }
+      }),
+      prisma.professional.findMany({
+        where: { shopId, active: true },
+        select: { id: true, displayName: true },
+        orderBy: { displayName: "asc" }
+      })
+    ]);
+    return NextResponse.json({ businessHours, professionalHours, shopBreaks, professionalBreaks, professionals });
+  } catch (error) {
+    if (error instanceof TenantAccessError) {
+      return NextResponse.json({ error: error.message }, { status: 403 });
+    }
+    throw error;
+  }
+}
+
 export async function PUT(request: Request, context: RouteContext) {
   try {
     const { shopId } = await context.params;

@@ -150,13 +150,15 @@ export default function AgendaPage() {
   }, [shopId]);
 
   useEffect(() => {
-    if (!shopId || !shop) return;
-    void loadCalendar(shopId, date, view, shop.timezone);
+    const timezone = shop?.timezone;
+    if (!shopId || !timezone) return;
+    void Promise.resolve().then(() => loadCalendar(shopId, date, view, timezone));
   }, [shopId, date, view, shop?.timezone, loadCalendar]);
 
   useEffect(() => {
-    if (!shopId || !shop) return;
-    const timer = window.setInterval(() => { void loadCalendar(shopId, date, view, shop.timezone, true); }, 60000);
+    const timezone = shop?.timezone;
+    if (!shopId || !timezone) return;
+    const timer = window.setInterval(() => { void loadCalendar(shopId, date, view, timezone, true); }, 60000);
     return () => window.clearInterval(timer);
   }, [shopId, date, view, shop?.timezone, loadCalendar]);
 
@@ -222,7 +224,7 @@ export default function AgendaPage() {
       }
     })();
     return () => { active = false; };
-  }, [editor, shopId, selectedDate, serviceId, professionalId]);
+  }, [editor, shopId, selectedDate, serviceId, professionalId, shop?.timezone]);
 
   const saveAppointment = async () => {
     if (!shopId || !customerId || !serviceId || !professionalId || !slot) {

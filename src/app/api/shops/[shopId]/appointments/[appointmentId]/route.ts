@@ -3,6 +3,7 @@ import { MemberRole } from "@prisma/client";
 import { z, ZodError } from "zod";
 import { requireCurrentShopContext, TenantAccessError } from "@/lib/tenant-context";
 import { AppointmentRuleError, cancelAppointment, updateAppointment } from "@/modules/appointments/appointment.service";
+import type { UpdateAppointmentInput } from "@/modules/appointments/appointment.service";
 
 const updateSchema = z.object({
   serviceId: z.string().min(1).optional(),
@@ -33,9 +34,11 @@ export async function PATCH(request: Request, context: RouteContext) {
     const { shopId, appointmentId } = await context.params;
     const tenant = await requireCurrentShopContext({ shopId, allowedRoles: appointmentRoles });
     const input = updateSchema.parse(await request.json());
-    const updateInput = {
-      ...input,
-      ...(input.startsAt ? { startsAt: new Date(input.startsAt) } : {})
+    const updateInput: UpdateAppointmentInput = {
+      ...(input.serviceId !== undefined ? { serviceId: input.serviceId } : {}),
+      ...(input.professionalId !== undefined ? { professionalId: input.professionalId } : {}),
+      ...(input.startsAt !== undefined ? { startsAt: new Date(input.startsAt) } : {}),
+      ...(input.notes !== undefined ? { notes: input.notes } : {})
     };
     const appointment = await updateAppointment(tenant, appointmentId, updateInput);
     return NextResponse.json({ appointment });

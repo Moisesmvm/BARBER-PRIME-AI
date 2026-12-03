@@ -11,7 +11,7 @@
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:push": "prisma db push",
-    "test": "node --test"
+    "test": "node --test tests/foundation.test.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

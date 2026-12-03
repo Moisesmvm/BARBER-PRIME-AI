@@ -256,3 +256,17 @@ Cada marco só muda para VALIDADO quando houver:
 - [x] CI executa o teste TypeScript com `tsx` após as migrations.
 
 **Limites:** o teste ainda precisa passar no GitHub Actions. A concorrência simultânea de requisições e a autorização HTTP por sessão/perfil seguem como etapas separadas.
+
+
+### Atualização — autorização e isolamento por perfil (2026-12-03)
+
+**Implementado na branch `feat/fundacao-plataforma`:**
+- [x] Teste da função real `requireTenantContext` com PostgreSQL.
+- [x] Rejeição de acesso a outra unidade da mesma organização quando a associação é limitada a uma unidade.
+- [x] Rejeição de acesso a outra organização.
+- [x] Rejeição de perfil fora da lista de funções autorizadas.
+- [x] Rejeição de associação inativa.
+- [x] Rejeição de unidade inativa.
+- [x] CI executa o teste de autorização após aplicar as migrations.
+
+**Limites:** esta cobertura valida o serviço de autorização por identidade fornecida pelo servidor. O ciclo completo de cookie HttpOnly, login, expiração, revogação e chamadas HTTP autenticadas ainda precisa de testes próprios. Os testes recém-adicionados precisam concluir no CI antes de serem considerados validados.

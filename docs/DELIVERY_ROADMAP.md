@@ -166,7 +166,7 @@ Cada marco só muda para VALIDADO quando houver:
 **Limitações conhecidas desta entrega:**
 - A API de consulta exige profissional selecionado; consulta sem profissional e distribuição automática entre profissionais ficam para evolução posterior.
 - A configuração semanal permite múltiplos intervalos no mesmo dia, mas a interface administrativa ainda não foi integrada.
-- O modelo de bloqueios excepcionais está criado e já é considerado pela disponibilidade; endpoints de cadastro/edição/exclusão de bloqueios ainda estão pendentes.
+- [x] APIs GET/POST/DELETE de bloqueios excepcionais por unidade ou profissional, com validação de pertencimento e trilha de auditoria; edição de bloqueio existente ainda está pendente.
 - Não há ainda testes de integração com PostgreSQL real nem teste específico de transições de horário de verão.
 - Não considerar validado até CI concluir TypeScript, ESLint, Prisma validate, testes e build.
 

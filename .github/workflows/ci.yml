@@ -66,6 +66,11 @@ jobs:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
           NODE_OPTIONS: --conditions=react-server
         run: npx --yes tsx@4.20.6 --test tests/integration/tenant-authorization.integration.test.ts
+      - name: Run authentication integration tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+          NODE_OPTIONS: --conditions=react-server
+        run: npx --yes tsx@4.20.6 --test tests/integration/authentication.integration.test.ts
       - name: Run foundation tests
         run: npm test
       - name: Check TypeScript

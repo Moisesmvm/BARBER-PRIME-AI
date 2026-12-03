@@ -104,6 +104,29 @@ jobs:
         run: npm run db:validate
       - name: Build production application
         run: npm run build
+      - name: Start production server for HTTP tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+          BARBER_PRIME_BOOTSTRAP_SECRET: ci-only-bootstrap-secret-32-characters-minimum
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/barber-prime-next.log 2>&1 &
+          echo $! > /tmp/barber-prime-next.pid
+          for attempt in $(seq 1 30); do
+            status=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/api/auth/session || true)
+            if [ "$status" = "401" ] || [ "$status" = "200" ]; then
+              echo "Production server is responding with HTTP $status."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/barber-prime-next.log
+          exit 1
+      - name: Run authentication HTTP end-to-end tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+          BARBER_PRIME_BOOTSTRAP_SECRET: ci-only-bootstrap-secret-32-characters-minimum
+          BARBER_PRIME_TEST_BASE_URL: http://127.0.0.1:3000
+        run: node --test tests/e2e/auth-session.e2e.mjs
       - name: Enforce dependency security threshold
         if: always()
         run: |

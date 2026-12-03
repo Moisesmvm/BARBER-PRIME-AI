@@ -148,3 +148,25 @@ Cada marco só muda para VALIDADO quando houver:
 - [ ] Adicionar GET/listagem, remarcação e cancelamento de agendamentos.
 - [ ] Implementar expediente, pausas, feriados, bloqueios e disponibilidade do profissional.
 - [ ] Integrar as telas do painel com estas APIs; os indicadores atuais continuam demonstrativos.
+
+
+### Atualização — disponibilidade inteligente da agenda (2026-12-02)
+
+**Implementado na branch; validação automatizada pendente:**
+- [x] Modelos para expediente semanal da unidade e jornada semanal individual do profissional.
+- [x] Modelos para pausas recorrentes da unidade e do profissional.
+- [x] Modelo para bloqueios excepcionais por unidade ou profissional (folgas, férias, feriados e fechamentos especiais).
+- [x] Migration incremental `20261202223000_add_schedule_availability`; não aplicada a banco real.
+- [x] API PUT `/api/shops/{shopId}/schedule` para substituir, em transação, as regras semanais e pausas; somente PLATFORM_ADMIN, OWNER e MANAGER.
+- [x] API GET `/api/shops/{shopId}/availability` para consultar horários livres por data, serviço e profissional.
+- [x] Cálculo de disponibilidade usando fuso horário IANA configurado na unidade, expediente, jornada, pausas, bloqueios e agendamentos existentes.
+- [x] Criação e remarcação de agendamentos agora verificam expediente e jornada configurados, pausas e bloqueios.
+- [x] Testes estruturais adicionados para os modelos, APIs e regras principais.
+
+**Limitações conhecidas desta entrega:**
+- A API de consulta exige profissional selecionado; consulta sem profissional e distribuição automática entre profissionais ficam para evolução posterior.
+- A configuração semanal permite múltiplos intervalos no mesmo dia, mas a interface administrativa ainda não foi integrada.
+- O modelo de bloqueios excepcionais está criado e já é considerado pela disponibilidade; endpoints de cadastro/edição/exclusão de bloqueios ainda estão pendentes.
+- Não há ainda testes de integração com PostgreSQL real nem teste específico de transições de horário de verão.
+- Não considerar validado até CI concluir TypeScript, ESLint, Prisma validate, testes e build.
+

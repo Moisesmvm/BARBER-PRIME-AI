@@ -251,3 +251,17 @@ test("appointment collection route uses only shopId route params", () => {
   assert.match(route, /type RouteContext = \{ params: Promise<\{ shopId: string \}> \}/);
   assert.doesNotMatch(route, /appointmentId/);
 });
+
+
+test("visual calendar uses tenant APIs for calendar data, availability and appointment mutations", () => {
+  const page = readFileSync(new URL("../src/app/agenda/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /type ViewMode = "day" \| "week" \| "month"/);
+  assert.match(page, /\/api\/shops\/" \+ currentShopId \+ "\/appointments/);
+  assert.match(page, /\/availability\?/);
+  assert.match(page, /method: editing \? "PATCH" : "POST"/);
+  assert.match(page, /method: "DELETE"/);
+  assert.match(page, /setInterval/);
+  assert.match(page, /Todos os barbeiros/);
+  assert.match(page, /Horários disponíveis/);
+  assert.match(page, /role="dialog"/);
+});

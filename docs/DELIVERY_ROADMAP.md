@@ -223,3 +223,21 @@ Cada marco só muda para VALIDADO quando houver:
 - Nenhum banco de produção ou serviço persistente foi alterado.
 - A CI ainda precisa concluir com sucesso no commit mais recente.
 - Testes funcionais completos com sessões, isolamento entre unidades e operações concorrentes continuam pendentes.
+
+
+### Atualização — primeiro teste de integração PostgreSQL (2026-12-03)
+
+**Implementado na branch `feat/fundacao-plataforma`:**
+- [x] Teste de integração real com Prisma Client e PostgreSQL.
+- [x] Criação isolada de duas organizações e duas unidades temporárias.
+- [x] Persistência de clientes, serviços, profissional, expediente e agendamento.
+- [x] Verificação de consultas limitadas por `shopId`, sem retornar registros da outra unidade.
+- [x] Verificação de que telefone igual pode existir em unidades diferentes.
+- [x] Limpeza dos dados criados ao final do teste.
+- [x] Proteção contra execução acidental: exige flag explícita e banco local com nome esperado.
+- [x] CI executa o teste depois de aplicar migrations no PostgreSQL descartável.
+
+**Ainda não validado:**
+- O novo workflow precisa concluir.
+- O teste atual comprova persistência e isolamento das consultas por unidade; não substitui testes de autorização HTTP/sessão nem prova sozinho a segurança de todos os serviços.
+- Testes de concorrência, sobreposição de agendamentos, remarcação, cancelamento e bloqueios de expediente continuam pendentes.

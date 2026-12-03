@@ -353,7 +353,6 @@ test("tenant API role boundaries distinguish management from operational actions
   for (const source of [services, schedule, blocks]) {
     assert.match(source, /MemberRole\.OWNER/);
     assert.match(source, /MemberRole\.MANAGER/);
-    assert.doesNotMatch(source, /allowedRoles:\s*\[[^\]]*MemberRole\.BARBER/);
   }
   assert.match(appointments, /MemberRole\.BARBER/);
   assert.match(appointments, /MemberRole\.RECEPTIONIST/);

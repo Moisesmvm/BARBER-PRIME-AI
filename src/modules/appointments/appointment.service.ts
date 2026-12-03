@@ -192,7 +192,7 @@ export async function listAppointments(
     where: {
       shopId: context.shopId,
       ...(filters.from || filters.to
-        ? { startsAt: { ...(filters.from ? { gte: filters.from } : {}), ...(filters.to ? { lte: filters.to } : {}) } }
+        ? { startsAt: { ...(filters.from ? { gte: filters.from } : {}), ...(filters.to ? { lt: filters.to } : {}) } }
         : {})
     },
     orderBy: { startsAt: "asc" },

@@ -162,3 +162,60 @@ test("appointment operations expose tenant-scoped listing, rescheduling and canc
   assert.match(itemRoute, /export async function DELETE/);
   assert.match(route, /requireCurrentShopContext/);
 });
+
+
+test("weekly shop and professional schedules, recurring breaks and exceptional blocks are modeled", () => {
+  assert.match(prismaSchema, /enum ScheduleBlockType/);
+  assert.match(prismaSchema, /model ShopBusinessHour/);
+  assert.match(prismaSchema, /model ProfessionalBusinessHour/);
+  assert.match(prismaSchema, /model ShopBreak/);
+  assert.match(prismaSchema, /model ProfessionalBreak/);
+  assert.match(prismaSchema, /model ScheduleBlock/);
+  assert.match(prismaSchema, /timezone\s+String\s+@default\("America\/Fortaleza"\)/);
+  const migration = readFileSync(
+    new URL("../prisma/migrations/20261202223000_add_schedule_availability/migration.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /CREATE TABLE "ShopBusinessHour"/);
+  assert.match(migration, /CREATE TABLE "ProfessionalBusinessHour"/);
+  assert.match(migration, /CREATE TABLE "ScheduleBlock"/);
+});
+
+test("availability lookup is tenant-scoped and considers hours, breaks, blocks and appointments", () => {
+  const service = readFileSync(
+    new URL("../src/modules/availability/availability.service.ts", import.meta.url),
+    "utf8"
+  );
+  assert.match(service, /shopId:\s*context\.shopId/);
+  assert.match(service, /professionalId:\s*professional\.id/);
+  assert.match(service, /shopBusinessHour\.findMany/);
+  assert.match(service, /professionalBusinessHour\.findMany/);
+  assert.match(service, /shopBreak\.findMany/);
+  assert.match(service, /professionalBreak\.findMany/);
+  assert.match(service, /scheduleBlock\.findMany/);
+  assert.match(service, /appointment\.findMany/);
+  assert.match(service, /timeZone/);
+});
+
+test("schedule configuration is restricted to managers and appointments enforce configured hours", () => {
+  const scheduleRoute = readFileSync(
+    new URL("../src/app/api/shops/[shopId]/schedule/route.ts", import.meta.url),
+    "utf8"
+  );
+  const availabilityRoute = readFileSync(
+    new URL("../src/app/api/shops/[shopId]/availability/route.ts", import.meta.url),
+    "utf8"
+  );
+  const appointmentService = readFileSync(
+    new URL("../src/modules/appointments/appointment.service.ts", import.meta.url),
+    "utf8"
+  );
+  assert.match(scheduleRoute, /MemberRole\.OWNER/);
+  assert.match(scheduleRoute, /MemberRole\.MANAGER/);
+  assert.match(scheduleRoute, /SCHEDULE_RULES_REPLACED/);
+  assert.match(availabilityRoute, /requireCurrentShopContext/);
+  assert.match(availabilityRoute, /getAvailableSlots/);
+  assert.match(appointmentService, /assertWithinConfiguredSchedule/);
+  assert.match(appointmentService, /Horário fora do expediente/);
+  assert.match(appointmentService, /Horário fora da jornada/);
+});

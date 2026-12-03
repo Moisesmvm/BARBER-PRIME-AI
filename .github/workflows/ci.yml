@@ -45,6 +45,10 @@ jobs:
         env:
           RUN_DB_INTEGRATION_TESTS: "true"
         run: node --test tests/integration/*.test.mjs
+      - name: Run appointment service integration tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+        run: npx --yes tsx@4.20.6 --test tests/integration/appointments.integration.test.ts
       - name: Run foundation tests
         run: npm test
       - name: Check TypeScript

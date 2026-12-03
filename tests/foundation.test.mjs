@@ -265,3 +265,12 @@ test("visual calendar uses tenant APIs for calendar data, availability and appoi
   assert.match(page, /Horários disponíveis/);
   assert.match(page, /role="dialog"/);
 });
+
+
+test("calendar month loads all six visible weeks and preserves current slot while editing", () => {
+  const page = readFileSync(new URL("../src/app/agenda/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /startOfWeek\(monthFirst\)/);
+  assert.match(page, /addDays\(first, 42\)/);
+  assert.match(page, /currentStillMatches/);
+  assert.match(page, /available\.push\(\{ startsAt: current\.startsAt/);
+});

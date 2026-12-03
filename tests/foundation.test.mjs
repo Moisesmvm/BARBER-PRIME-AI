@@ -215,6 +215,14 @@ test("schedule configuration is restricted to managers and appointments enforce 
   assert.match(scheduleRoute, /SCHEDULE_RULES_REPLACED/);
   assert.match(availabilityRoute, /requireCurrentShopContext/);
   assert.match(availabilityRoute, /getAvailableSlots/);
+  const blockRoute = readFileSync(new URL("../src/app/api/shops/[shopId]/schedule/blocks/route.ts", import.meta.url), "utf8");
+  const deleteBlockRoute = readFileSync(new URL("../src/app/api/shops/[shopId]/schedule/blocks/[blockId]/route.ts", import.meta.url), "utf8");
+  assert.match(blockRoute, /export async function POST/);
+  assert.match(blockRoute, /export async function GET/);
+  assert.match(blockRoute, /requireCurrentShopContext/);
+  assert.match(blockRoute, /SCHEDULE_BLOCK_CREATED/);
+  assert.match(deleteBlockRoute, /export async function DELETE/);
+  assert.match(deleteBlockRoute, /SCHEDULE_BLOCK_DELETED/);
   assert.match(appointmentService, /assertWithinConfiguredSchedule/);
   assert.match(appointmentService, /Horário fora do expediente/);
   assert.match(appointmentService, /Horário fora da jornada/);

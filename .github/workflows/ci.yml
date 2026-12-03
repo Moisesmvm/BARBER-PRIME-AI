@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -46,20 +46,6 @@ jobs:
           else
             npm install
           fi
-      - name: Persist the generated npm lockfile
-        if: startsWith(github.ref, 'refs/heads/feat/')
-        continue-on-error: true
-        run: |
-          if git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
-            echo "package-lock.json já está versionado."
-            exit 0
-          fi
-          test -f package-lock.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "chore(deps): add reproducible npm lockfile"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Audit dependency vulnerabilities
         run: |
           npm audit --json > npm-audit-report.json || true

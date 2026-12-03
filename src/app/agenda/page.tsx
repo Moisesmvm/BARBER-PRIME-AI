@@ -124,7 +124,7 @@ export default function AgendaPage() {
   }, []);
 
   useEffect(() => {
-    if (!shopId) { setLoading(false); return; }
+    if (!shopId) return;
     let active = true;
     (async () => {
       setLoading(true);
@@ -152,13 +152,13 @@ export default function AgendaPage() {
   useEffect(() => {
     if (!shopId || !shop) return;
     void loadCalendar(shopId, date, view, shop.timezone);
-  }, [shopId, date, view, shop, loadCalendar]);
+  }, [shopId, date, view, shop?.timezone, loadCalendar]);
 
   useEffect(() => {
     if (!shopId || !shop) return;
     const timer = window.setInterval(() => { void loadCalendar(shopId, date, view, shop.timezone, true); }, 60000);
     return () => window.clearInterval(timer);
-  }, [shopId, date, view, shop, loadCalendar]);
+  }, [shopId, date, view, shop?.timezone, loadCalendar]);
 
   const visibleProfessionals = useMemo(() =>
     professionalFilter === "all" ? professionals : professionals.filter((item) => item.id === professionalFilter),
@@ -192,7 +192,10 @@ export default function AgendaPage() {
   };
 
   useEffect(() => {
-    if (!editor || !shopId || !selectedDate || !serviceId || !professionalId) { setSlots([]); return; }
+    if (!editor || !shopId || !selectedDate || !serviceId || !professionalId) {
+      void Promise.resolve().then(() => setSlots([]));
+      return;
+    }
     let active = true;
     (async () => {
       try {

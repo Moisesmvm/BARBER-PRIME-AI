@@ -94,21 +94,36 @@ export default function ScheduleSettingsPage() {
   }, []);
 
   useEffect(() => {
-    loadShops().catch((error) => setNotice({ kind: "error", message: error.message }))
-      .finally(() => setLoading(false));
+    let active = true;
+    void (async () => {
+      try {
+        await loadShops();
+      } catch (error) {
+        if (active) setNotice({ kind: "error", message: error instanceof Error ? error.message : "Falha ao carregar unidades." });
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
   }, [loadShops]);
 
   useEffect(() => {
     if (!shopId) return;
-    setLoading(true);
-    loadSchedule(shopId)
-      .then((schedule) => {
+    let active = true;
+    void (async () => {
+      setLoading(true);
+      try {
+        const schedule = await loadSchedule(shopId);
         const professionalHours = schedule.professionalHours.filter((item: ProfessionalInterval) => item.professionalId === selectedProfessional);
         const professionalBreaks = schedule.professionalBreaks.filter((item: ProfessionalBreak) => item.professionalId === selectedProfessional);
-        setProfessionalDays(toDayState(professionalHours, professionalBreaks));
-      })
-      .catch((error) => setNotice({ kind: "error", message: error.message }))
-      .finally(() => setLoading(false));
+        if (active) setProfessionalDays(toDayState(professionalHours, professionalBreaks));
+      } catch (error) {
+        if (active) setNotice({ kind: "error", message: error instanceof Error ? error.message : "Erro ao carregar configuração." });
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
   }, [shopId, loadSchedule, selectedProfessional]);
 
   const updateDay = (setter: (value: DayState[]) => void, values: DayState[], weekday: number, patch: Partial<DayState>) => {

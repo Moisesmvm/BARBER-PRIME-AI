@@ -321,3 +321,40 @@ test("PostgreSQL integration suite is guarded and covers cross-shop data isolati
   assert.match(workflow, /Run PostgreSQL integration tests/);
   assert.match(workflow, /node --test tests\/integration\/\*\.test\.mjs/);
 });
+
+
+test("every tenant API route derives identity from the server session before accessing shop data", () => {
+  const protectedRoutes = [
+    "../src/app/api/shops/[shopId]/appointments/route.ts",
+    "../src/app/api/shops/[shopId]/appointments/[appointmentId]/route.ts",
+    "../src/app/api/shops/[shopId]/availability/route.ts",
+    "../src/app/api/shops/[shopId]/customers/route.ts",
+    "../src/app/api/shops/[shopId]/schedule/route.ts",
+    "../src/app/api/shops/[shopId]/schedule/blocks/route.ts",
+    "../src/app/api/shops/[shopId]/schedule/blocks/[blockId]/route.ts",
+    "../src/app/api/shops/[shopId]/services/route.ts"
+  ];
+  for (const relativePath of protectedRoutes) {
+    const source = readFileSync(new URL(relativePath, import.meta.url), "utf8");
+    assert.match(source, /requireCurrentShopContext/, relativePath + " must enforce current session and tenant");
+  }
+
+  const shops = readFileSync(new URL("../src/app/api/shops/route.ts", import.meta.url), "utf8");
+  assert.match(shops, /getAuthenticatedUser/);
+  assert.match(shops, /active:\s*true/);
+});
+
+test("tenant API role boundaries distinguish management from operational actions", () => {
+  const services = readFileSync(new URL("../src/app/api/shops/[shopId]/services/route.ts", import.meta.url), "utf8");
+  const schedule = readFileSync(new URL("../src/app/api/shops/[shopId]/schedule/route.ts", import.meta.url), "utf8");
+  const blocks = readFileSync(new URL("../src/app/api/shops/[shopId]/schedule/blocks/route.ts", import.meta.url), "utf8");
+  const appointments = readFileSync(new URL("../src/app/api/shops/[shopId]/appointments/route.ts", import.meta.url), "utf8");
+
+  for (const source of [services, schedule, blocks]) {
+    assert.match(source, /MemberRole\.OWNER/);
+    assert.match(source, /MemberRole\.MANAGER/);
+    assert.doesNotMatch(source, /allowedRoles:\s*\[[^\]]*MemberRole\.BARBER/);
+  }
+  assert.match(appointments, /MemberRole\.BARBER/);
+  assert.match(appointments, /MemberRole\.RECEPTIONIST/);
+});

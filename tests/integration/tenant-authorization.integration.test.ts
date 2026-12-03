@@ -60,6 +60,42 @@ test("tenant authorization rejects cross-shop, cross-organization and unauthoriz
     assert.equal(authorized.shopId, allowedShop.id);
     assert.equal(authorized.role, MemberRole.RECEPTIONIST);
 
+    const managementRoles = [MemberRole.PLATFORM_ADMIN, MemberRole.OWNER, MemberRole.MANAGER];
+    const operationalRoles = [MemberRole.BARBER, MemberRole.RECEPTIONIST];
+
+    for (const role of [...managementRoles, ...operationalRoles]) {
+      await prisma.membership.updateMany({
+        where: { userId: user.id, organizationId: organizationA.id },
+        data: { role }
+      });
+
+      if (managementRoles.includes(role)) {
+        const roleContext = await requireTenantContext({
+          authenticatedUserId: user.id,
+          organizationId: organizationA.id,
+          shopId: allowedShop.id,
+          allowedRoles: managementRoles
+        });
+        assert.equal(roleContext.role, role);
+      } else {
+        await assert.rejects(
+          requireTenantContext({
+            authenticatedUserId: user.id,
+            organizationId: organizationA.id,
+            shopId: allowedShop.id,
+            allowedRoles: managementRoles
+          }),
+          TenantAccessError,
+          `${role} must not perform management-only operations`
+        );
+      }
+    }
+
+    await prisma.membership.updateMany({
+      where: { userId: user.id, organizationId: organizationA.id },
+      data: { role: MemberRole.RECEPTIONIST }
+    });
+
     await assert.rejects(
       requireTenantContext({
         authenticatedUserId: user.id,

@@ -4,10 +4,8 @@ import { z, ZodError } from "zod";
 import { requireCurrentShopContext, TenantAccessError } from "@/lib/tenant-context";
 import {
   AppointmentRuleError,
-  cancelAppointment,
   createAppointment,
   listAppointments,
-  updateAppointment
 } from "@/modules/appointments/appointment.service";
 
 const appointmentSchema = z.object({
@@ -18,14 +16,7 @@ const appointmentSchema = z.object({
   notes: z.string().trim().max(1000).optional()
 });
 
-const updateSchema = z.object({
-  serviceId: z.string().min(1).optional(),
-  professionalId: z.string().min(1).nullable().optional(),
-  startsAt: z.string().datetime({ offset: true }).optional(),
-  notes: z.string().trim().max(1000).nullable().optional()
-}).refine((value) => Object.keys(value).length > 0, "Informe ao menos um campo para alterar.");
-
-type RouteContext = { params: Promise<{ shopId: string; appointmentId: string }> };
+type RouteContext = { params: Promise<{ shopId: string }> };
 
 const appointmentRoles = [
   MemberRole.PLATFORM_ADMIN,

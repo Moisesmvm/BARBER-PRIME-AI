@@ -241,3 +241,18 @@ Cada marco só muda para VALIDADO quando houver:
 - O novo workflow precisa concluir.
 - O teste atual comprova persistência e isolamento das consultas por unidade; não substitui testes de autorização HTTP/sessão nem prova sozinho a segurança de todos os serviços.
 - Testes de concorrência, sobreposição de agendamentos, remarcação, cancelamento e bloqueios de expediente continuam pendentes.
+
+
+### Atualização — testes dos serviços de agendamento (2026-12-03)
+
+**Implementado na branch `feat/fundacao-plataforma`:**
+- [x] Teste executando os serviços reais de agendamento contra PostgreSQL temporário.
+- [x] Validação de conflito entre horários do mesmo profissional.
+- [x] Validação de pausa recorrente.
+- [x] Validação de agendamento fora do expediente.
+- [x] Verificação de horários disponíveis considerando agendamento e pausa.
+- [x] Remarcação de agendamento.
+- [x] Cancelamento e confirmação dos eventos de auditoria.
+- [x] CI executa o teste TypeScript com `tsx` após as migrations.
+
+**Limites:** o teste ainda precisa passar no GitHub Actions. A concorrência simultânea de requisições e a autorização HTTP por sessão/perfil seguem como etapas separadas.

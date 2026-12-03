@@ -9,6 +9,76 @@ export class AppointmentRuleError extends Error {
   }
 }
 
+
+async function assertWithinConfiguredSchedule(
+  tx: Prisma.TransactionClient,
+  context: TenantContext,
+  startsAt: Date,
+  endsAt: Date,
+  professionalId?: string | null
+) {
+  const shop = await tx.barberShop.findFirst({
+    where: { id: context.shopId, active: true },
+    select: { timezone: true }
+  });
+  if (!shop) throw new AppointmentRuleError("Unidade indisponível.");
+
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: shop.timezone,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    weekday: "short", hour: "2-digit", minute: "2-digit",
+    second: "2-digit", hourCycle: "h23"
+  });
+  let startParts: Record<string, string>;
+  let endParts: Record<string, string>;
+  try {
+    startParts = Object.fromEntries(formatter.formatToParts(startsAt).map((part) => [part.type, part.value]));
+    endParts = Object.fromEntries(formatter.formatToParts(new Date(endsAt.getTime() - 1)).map((part) => [part.type, part.value]));
+  } catch {
+    throw new AppointmentRuleError("Fuso horário da unidade inválido.");
+  }
+  const localDate = (parts: Record<string, string>) => `${parts.year}-${parts.month}-${parts.day}`;
+  if (localDate(startParts) !== localDate(endParts)) {
+    throw new AppointmentRuleError("O atendimento precisa terminar no mesmo dia local.");
+  }
+  const weekdayMap: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const weekday = weekdayMap[startParts.weekday];
+  const startMinute = Number(startParts.hour) * 60 + Number(startParts.minute);
+  const endMinute = Number(endParts.hour) * 60 + Number(endParts.minute) + (Number(endParts.second) > 0 ? 1 : 0);
+
+  const [shopHours, shopBreaks, blocks, professionalHours, professionalBreaks] = await Promise.all([
+    tx.shopBusinessHour.findMany({ where: { shopId: context.shopId, weekday, isClosed: false } }),
+    tx.shopBreak.findMany({ where: { shopId: context.shopId, weekday } }),
+    tx.scheduleBlock.findMany({
+      where: {
+        shopId: context.shopId,
+        startsAt: { lt: endsAt },
+        endsAt: { gt: startsAt },
+        OR: [{ professionalId: null }, ...(professionalId ? [{ professionalId }] : [])]
+      },
+      select: { id: true }
+    }),
+    professionalId
+      ? tx.professionalBusinessHour.findMany({ where: { professionalId, weekday, isDayOff: false } })
+      : Promise.resolve([]),
+    professionalId
+      ? tx.professionalBreak.findMany({ where: { professionalId, weekday } })
+      : Promise.resolve([])
+  ]);
+
+  if (!shopHours.some((item) => startMinute >= item.startMinute && endMinute <= item.endMinute)) {
+    throw new AppointmentRuleError("Horário fora do expediente da barbearia.");
+  }
+  if (professionalId && !professionalHours.some((item) => startMinute >= item.startMinute && endMinute <= item.endMinute)) {
+    throw new AppointmentRuleError("Horário fora da jornada deste profissional.");
+  }
+  const overlapsBreak = [...shopBreaks, ...professionalBreaks].some(
+    (item) => startMinute < item.endMinute && endMinute > item.startMinute
+  );
+  if (overlapsBreak) throw new AppointmentRuleError("O horário escolhido coincide com uma pausa.");
+  if (blocks.length) throw new AppointmentRuleError("O horário está bloqueado nesta unidade ou para este profissional.");
+}
+
 export type CreateAppointmentInput = {
   customerId: string;
   serviceId: string;
@@ -61,6 +131,7 @@ export async function createAppointment(
       }
 
       const endsAt = new Date(input.startsAt.getTime() + service.durationMin * 60_000);
+      await assertWithinConfiguredSchedule(tx, context, input.startsAt, endsAt, input.professionalId);
       const conflict = await tx.appointment.findFirst({
         where: {
           shopId: context.shopId,
@@ -176,6 +247,7 @@ export async function updateAppointment(
     }
 
     const endsAt = new Date(startsAt.getTime() + service.durationMin * 60_000);
+    await assertWithinConfiguredSchedule(tx, context, startsAt, endsAt, professionalId);
     const conflict = await tx.appointment.findFirst({
       where: {
         id: { not: current.id },

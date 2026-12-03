@@ -44,6 +44,7 @@ jobs:
           fi
       - name: Persist the generated npm lockfile
         if: startsWith(github.ref, 'refs/heads/feat/')
+        continue-on-error: true
         run: |
           if git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
             echo "package-lock.json já está versionado."

@@ -12,6 +12,20 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: barber_prime_ai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d barber_prime_ai"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
     steps:
@@ -25,6 +39,8 @@ jobs:
         run: npm install
       - name: Generate Prisma Client
         run: npx prisma generate
+      - name: Apply migrations to ephemeral PostgreSQL
+        run: npx prisma migrate deploy
       - name: Run foundation tests
         run: npm test
       - name: Check TypeScript

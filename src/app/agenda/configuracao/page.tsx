@@ -272,7 +272,7 @@ export default function ScheduleSettingsPage() {
 
       <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#eadfcd] bg-[#f4eee5] p-4 sm:flex-row sm:items-center">
         <p className="text-xs leading-relaxed text-[#80633e]">As alterações de expediente afetam os horários disponíveis para novos agendamentos e remarcações.</p>
-        <button onClick={saveSchedule} disabled={saving || !selectedProfessional} className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-xs font-semibold text-white hover:bg-stone-700 disabled:opacity-50"><Save size={15} /> {saving ? "Salvando..." : "Salvar expediente"}</button>
+        <button onClick={saveSchedule} disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-xs font-semibold text-white hover:bg-stone-700 disabled:opacity-50"><Save size={15} /> {saving ? "Salvando..." : "Salvar expediente"}</button>
       </div>
     </>}
     {loading && <div className="fixed bottom-5 right-5 flex items-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs text-white shadow-lg"><RefreshCw size={14} className="animate-spin" /> Atualizando agenda</div>}

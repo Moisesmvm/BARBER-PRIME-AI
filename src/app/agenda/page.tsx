@@ -34,7 +34,12 @@ const addDays = (date: Date, days: number) => { const next = new Date(date); nex
 const startOfWeek = (date: Date) => addDays(date, -date.getDay());
 const formatDate = (date: Date, options: Intl.DateTimeFormatOptions = {}) =>
   new Intl.DateTimeFormat("pt-BR", options).format(date);
-const formatTime = (value: string) => new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+const formatTime = (value: string, timeZone = "America/Fortaleza") => new Intl.DateTimeFormat("pt-BR", { timeZone, hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+const dateKeyInTimezone = (value: string | Date, timeZone = "America/Fortaleza") => {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(value));
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+};
 const money = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function zonedMidnight(date: Date, timeZone: string) {
@@ -180,7 +185,7 @@ export default function AgendaPage() {
     setCustomerId(appointment.customer.id);
     setServiceId(appointment.service.id);
     setProfessionalId(appointment.professional?.id || "");
-    setSelectedDate(dateKey(new Date(appointment.startsAt)));
+    setSelectedDate(dateKeyInTimezone(appointment.startsAt, shop?.timezone || "America/Fortaleza"));
     setSlot(appointment.startsAt);
     setNotes(appointment.notes || "");
     setFormError("");
@@ -201,7 +206,7 @@ export default function AgendaPage() {
           const currentStillMatches = current &&
             current.service.id === serviceId &&
             current.professional?.id === professionalId &&
-            dateKey(new Date(current.startsAt)) === selectedDate &&
+            dateKeyInTimezone(current.startsAt, shop?.timezone || "America/Fortaleza") === selectedDate &&
             !available.some((item) => item.startsAt === current.startsAt);
           if (currentStillMatches) {
             available.push({ startsAt: current.startsAt, endsAt: current.endsAt, professionalId });
@@ -277,7 +282,7 @@ export default function AgendaPage() {
       : formatDate(parseDate(date), { month: "long", year: "numeric" });
 
   const appointmentsFor = (day: Date, professional: string) => appointments.filter((item) =>
-    dateKey(new Date(item.startsAt)) === dateKey(day) &&
+    dateKeyInTimezone(item.startsAt, shop?.timezone || "America/Fortaleza") === dateKey(day) &&
     (professional === "all" ? true : item.professional?.id === professional)
   );
 
@@ -334,7 +339,7 @@ export default function AgendaPage() {
           return <button key={dateKey(day)} onClick={() => { setDate(dateKey(day)); setView("day"); }} className={"min-h-24 bg-white p-1.5 text-left hover:bg-amber-50/40 sm:min-h-28 sm:p-2 " + (outside ? "opacity-45" : "")}>
             <span className={"text-xs font-semibold " + (dateKey(day) === dateKey(new Date()) ? "inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#171717] text-white" : "text-stone-700")}>{day.getDate()}</span>
             <span className="mt-1 block space-y-1">
-              {dayItems.slice(0, 3).map((item) => <span key={item.id} className={"block truncate rounded px-1 py-0.5 text-[9px] sm:text-[10px] " + statusStyles[item.status]}>{formatTime(item.startsAt)} {item.customer.name}</span>)}
+              {dayItems.slice(0, 3).map((item) => <span key={item.id} className={"block truncate rounded px-1 py-0.5 text-[9px] sm:text-[10px] " + statusStyles[item.status]}>{formatTime(item.startsAt, shop?.timezone || "America/Fortaleza")} {item.customer.name}</span>)}
               {dayItems.length > 3 && <span className="block text-[9px] text-stone-500">+{dayItems.length - 3} mais</span>}
             </span>
           </button>;
@@ -354,7 +359,7 @@ export default function AgendaPage() {
                 return <div key={professional.id} className="min-h-48 space-y-2 border-l border-stone-100 p-2">
                   <button onClick={() => openNew(dateKey(day), professional.id)} className="mb-1 w-full rounded-lg border border-dashed border-stone-200 py-1.5 text-[10px] text-stone-500 hover:border-[#C6A15B] hover:text-stone-900">+ Agendar</button>
                   {items.sort((a, b) => a.startsAt.localeCompare(b.startsAt)).map((item) => <button key={item.id} onClick={() => openEdit(item)} className={"block w-full rounded-lg border p-2 text-left " + statusStyles[item.status]}>
-                    <span className="block text-[11px] font-bold">{formatTime(item.startsAt)} – {formatTime(item.endsAt)}</span>
+                    <span className="block text-[11px] font-bold">{formatTime(item.startsAt)} – {formatTime(item.endsAt, shop?.timezone || "America/Fortaleza")}</span>
                     <span className="mt-0.5 block truncate text-xs font-semibold">{item.customer.name}</span>
                     <span className="block truncate text-[10px]">{item.service.name} · {statusLabels[item.status]}</span>
                   </button>)}

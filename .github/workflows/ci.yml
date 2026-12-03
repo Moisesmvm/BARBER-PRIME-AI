@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate:
@@ -36,7 +36,25 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: |
+          if [ -f package-lock.json ] && git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            npm ci
+          else
+            npm install
+          fi
+      - name: Persist the generated npm lockfile
+        if: startsWith(github.ref, 'refs/heads/feat/')
+        run: |
+          if git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            echo "package-lock.json já está versionado."
+            exit 0
+          fi
+          test -f package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore(deps): add reproducible npm lockfile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Audit dependency vulnerabilities
         run: |
           npm audit --json > npm-audit-report.json || true

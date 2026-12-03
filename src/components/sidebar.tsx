@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarDays, BarChart3, Scissors, Users, Wallet,
+  CalendarDays, BarChart3, Scissors, Users, Wallet, Clock3,
   Package, Gift, Settings, Sparkles, LayoutDashboard, Menu, X
 } from "lucide-react";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 const groups = [
   { label: "VISÃO GERAL", items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard }] },
   { label: "GESTÃO", items: [
+    { label: "Expediente", href: "/agenda/configuracao", icon: Clock3 },
     { label: "Agenda", href: "/agenda", icon: CalendarDays },
     { label: "Clientes", href: "/clientes", icon: Users },
     { label: "Serviços", href: "/servicos", icon: Scissors },

@@ -7,13 +7,13 @@ const prisma = new PrismaClient();
 const baseUrl = process.env.BARBER_PRIME_TEST_BASE_URL ?? "http://127.0.0.1:3000";
 const bootstrapSecret = process.env.BARBER_PRIME_BOOTSTRAP_SECRET;
 
-function cookiePair(response: Response): string {
+function cookiePair(response) {
   const setCookie = response.headers.getSetCookie().find((value) => value.startsWith("barber_prime_session="));
   assert.ok(setCookie, "response must set the session cookie");
   return setCookie.split(";", 1)[0];
 }
 
-async function postJson(path: string, body: unknown, cookie?: string, authorization?: string) {
+async function postJson(path, body, cookie, authorization) {
   return fetch(`${baseUrl}${path}`, {
     method: "POST",
     headers: {
@@ -31,7 +31,7 @@ test("HTTP authentication lifecycle covers bootstrap, login, expiry, session and
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const email = `auth-e2e-${suffix}@example.test`;
   const password = "BarberPrime-E2E-Seguro-2026!";
-  let userId: string | undefined;
+  let userId;
 
   try {
     const bootstrap = await postJson("/api/setup/owner", {

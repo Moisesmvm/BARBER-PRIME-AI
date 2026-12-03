@@ -60,7 +60,7 @@ test("tenant authorization rejects cross-shop, cross-organization and unauthoriz
     assert.equal(authorized.shopId, allowedShop.id);
     assert.equal(authorized.role, MemberRole.RECEPTIONIST);
 
-    const managementRoles = [MemberRole.PLATFORM_ADMIN, MemberRole.OWNER, MemberRole.MANAGER];
+    const managementRoles: MemberRole[] = [MemberRole.PLATFORM_ADMIN, MemberRole.OWNER, MemberRole.MANAGER];
     const operationalRoles = [MemberRole.BARBER, MemberRole.RECEPTIONIST];
 
     for (const role of [...managementRoles, ...operationalRoles]) {

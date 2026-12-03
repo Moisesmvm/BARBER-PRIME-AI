@@ -79,8 +79,12 @@ export async function PUT(request: Request, context: RouteContext) {
 
       await tx.shopBusinessHour.deleteMany({ where: { shopId } });
       await tx.shopBreak.deleteMany({ where: { shopId } });
-      await tx.professionalBusinessHour.deleteMany({ where: { professional: { shopId } } });
-      await tx.professionalBreak.deleteMany({ where: { professional: { shopId } } });
+      if (professionalIds.length > 0) {
+        await tx.professionalBusinessHour.deleteMany({ where: { professionalId: { in: professionalIds } } });
+      }
+      if (professionalIds.length > 0) {
+        await tx.professionalBreak.deleteMany({ where: { professionalId: { in: professionalIds } } });
+      }
 
       if (body.businessHours.length) {
         await tx.shopBusinessHour.createMany({ data: body.businessHours.map((item) => ({ ...item, shopId })) });

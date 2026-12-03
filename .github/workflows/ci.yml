@@ -37,6 +37,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
       - name: Generate Prisma Client
         run: npx prisma generate
       - name: Apply migrations to ephemeral PostgreSQL

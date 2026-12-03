@@ -189,3 +189,22 @@ Cada marco só muda para VALIDADO quando houver:
 - As alterações posteriores do painel e testes adicionais estão aguardando CI próprio.
 - A tela ainda precisa de homologação manual com sessão e banco de dados configurados.
 - Nenhuma migration foi aplicada ao banco real.
+
+
+### Atualização — agenda visual inteligente (2026-12-02)
+
+**Implementado na branch \`feat/fundacao-plataforma\`; aguardando CI e homologação:**
+- [x] Nova tela responsiva \`/agenda\` com visualização diária, semanal e mensal.
+- [x] Colunas por barbeiro, filtro por profissional e cores por situação do agendamento.
+- [x] Carregamento de agendamentos usando a API autenticada e filtros de período no fuso horário da unidade.
+- [x] Consulta de horários disponíveis pela API existente, considerando serviço, barbeiro, expediente, pausas, bloqueios e atendimentos.
+- [x] Criação, remarcação e cancelamento pela própria tela, usando POST/PATCH/DELETE existentes.
+- [x] Atualização manual e atualização automática periódica sem recarregar a página.
+- [x] Ajuste de leitura do expediente para permitir que barbeiros e recepcionistas consultem os profissionais; gravação das regras continua restrita a OWNER/MANAGER/PLATFORM_ADMIN.
+
+**Validação pendente:**
+- CI após a implementação (testes, TypeScript, ESLint, Prisma validate e build).
+- Homologação com sessão real, banco PostgreSQL e dados de uma unidade.
+- Teste visual em celular e desktop, especialmente mês com muitos agendamentos.
+- A API atual limita a listagem a 100 agendamentos por consulta; paginação fica como melhoria necessária para unidades com volume maior.
+- Não foram aplicadas migrations nem alterado banco de produção.

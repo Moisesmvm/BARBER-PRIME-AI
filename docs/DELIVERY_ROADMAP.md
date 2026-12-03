@@ -208,3 +208,18 @@ Cada marco só muda para VALIDADO quando houver:
 - Teste visual em celular e desktop, especialmente mês com muitos agendamentos.
 - A API atual limita a listagem a 100 agendamentos por consulta; paginação fica como melhoria necessária para unidades com volume maior.
 - Não foram aplicadas migrations nem alterado banco de produção.
+
+
+### Atualização — validação de migrations em PostgreSQL isolado (2026-12-03)
+
+**Implementado na branch `feat/fundacao-plataforma`:**
+- [x] CI provisiona PostgreSQL 16 temporário como serviço isolado.
+- [x] CI aguarda o banco ficar saudável antes das etapas seguintes.
+- [x] Prisma executa `migrate deploy` no banco temporário antes dos testes.
+- [x] Teste estrutural verifica a presença do serviço PostgreSQL e da aplicação das migrations.
+
+**Limites desta validação:**
+- O banco é descartável e exclusivo da execução do GitHub Actions.
+- Nenhum banco de produção ou serviço persistente foi alterado.
+- A CI ainda precisa concluir com sucesso no commit mais recente.
+- Testes funcionais completos com sessões, isolamento entre unidades e operações concorrentes continuam pendentes.

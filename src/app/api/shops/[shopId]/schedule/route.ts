@@ -5,20 +5,21 @@ import { prisma } from "@/lib/prisma";
 import { requireCurrentShopContext, TenantAccessError } from "@/lib/tenant-context";
 
 type RouteContext = { params: Promise<{ shopId: string }> };
-const intervalSchema = z.object({
+const intervalShape = z.object({
   weekday: z.number().int().min(0).max(6),
   startMinute: z.number().int().min(0).max(1439),
   endMinute: z.number().int().min(1).max(1440)
-}).refine((value) => value.startMinute < value.endMinute, "O início deve ser anterior ao fim.");
+});
+const intervalSchema = intervalShape.refine((value) => value.startMinute < value.endMinute, "O início deve ser anterior ao fim.");
+const professionalIntervalSchema = intervalShape.extend({ professionalId: z.string().min(1) }).refine((value) => value.startMinute < value.endMinute, "O início deve ser anterior ao fim.");
+const shopBreakSchema = intervalShape.extend({ title: z.string().trim().max(80).optional() }).refine((value) => value.startMinute < value.endMinute, "O início deve ser anterior ao fim.");
+const professionalBreakSchema = intervalShape.extend({ professionalId: z.string().min(1), title: z.string().trim().max(80).optional() }).refine((value) => value.startMinute < value.endMinute, "O início deve ser anterior ao fim.");
 
 const bodySchema = z.object({
   businessHours: z.array(intervalSchema).max(70),
-  professionalHours: z.array(intervalSchema.extend({ professionalId: z.string().min(1) })).max(350),
-  shopBreaks: z.array(intervalSchema.extend({ title: z.string().trim().max(80).optional() })).max(140),
-  professionalBreaks: z.array(intervalSchema.extend({
-    professionalId: z.string().min(1),
-    title: z.string().trim().max(80).optional()
-  })).max(700)
+  professionalHours: z.array(professionalIntervalSchema).max(350),
+  shopBreaks: z.array(shopBreakSchema).max(140),
+  professionalBreaks: z.array(professionalBreakSchema).max(700)
 });
 
 const managerRoles = [MemberRole.PLATFORM_ADMIN, MemberRole.OWNER, MemberRole.MANAGER];

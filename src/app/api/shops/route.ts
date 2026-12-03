@@ -10,7 +10,7 @@ export async function GET() {
     where: { userId: user.id, active: true, shop: { active: true } },
     select: {
       role: true,
-      shop: { select: { id: true, name: true, timezone: true, organizationId: true } }
+      shop: { select: { id: true, name: true, timezone: true } }
     },
     orderBy: { createdAt: "asc" }
   });

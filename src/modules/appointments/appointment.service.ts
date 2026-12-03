@@ -33,7 +33,7 @@ async function assertWithinConfiguredSchedule(
   let endParts: Record<string, string>;
   try {
     startParts = Object.fromEntries(formatter.formatToParts(startsAt).map((part) => [part.type, part.value]));
-    endParts = Object.fromEntries(formatter.formatToParts(new Date(endsAt.getTime() - 1)).map((part) => [part.type, part.value]));
+    endParts = Object.fromEntries(formatter.formatToParts(endsAt).map((part) => [part.type, part.value]));
   } catch {
     throw new AppointmentRuleError("Fuso horário da unidade inválido.");
   }

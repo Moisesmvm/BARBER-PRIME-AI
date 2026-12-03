@@ -295,3 +295,13 @@ test("appointment calendar range requires a valid bounded half-open interval", (
   assert.match(route, /45 \* 24 \* 60 \* 60 \* 1000/);
   assert.match(service, /filters\.to \? \{ lt: filters\.to \}/);
 });
+
+
+test("CI provisions an isolated PostgreSQL database and applies migrations before validation", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /services:/);
+  assert.match(workflow, /image: postgres:16/);
+  assert.match(workflow, /pg_isready -U ci -d barber_prime_ai/);
+  assert.match(workflow, /npx prisma migrate deploy/);
+  assert.match(workflow, /DATABASE_URL: postgresql:\/\/ci:ci@localhost:5432\/barber_prime_ai/);
+});

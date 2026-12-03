@@ -53,8 +53,9 @@ function zonedMidnight(date: Date, timeZone: string) {
   return new Date(candidate);
 }
 function rangeFor(date: Date, mode: ViewMode, timezone: string) {
-  const first = mode === "day" ? date : mode === "week" ? startOfWeek(date) : new Date(date.getFullYear(), date.getMonth(), 1);
-  const after = mode === "day" ? addDays(first, 1) : mode === "week" ? addDays(first, 7) : new Date(date.getFullYear(), date.getMonth() + 1, 1);
+  const monthFirst = new Date(date.getFullYear(), date.getMonth(), 1);
+  const first = mode === "day" ? date : mode === "week" ? startOfWeek(date) : startOfWeek(monthFirst);
+  const after = mode === "day" ? addDays(first, 1) : mode === "week" ? addDays(first, 7) : addDays(first, 42);
   return { from: zonedMidnight(first, timezone).toISOString(), to: zonedMidnight(after, timezone).toISOString() };
 }
 
@@ -194,7 +195,20 @@ export default function AgendaPage() {
         const response = await fetch("/api/shops/" + shopId + "/availability?" + query.toString(), { cache: "no-store" });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Não foi possível consultar os horários.");
-        if (active) setSlots(data.slots || []);
+        if (active) {
+          const available = [...(data.slots || [])] as Slot[];
+          const current = editor?.appointment;
+          const currentStillMatches = current &&
+            current.service.id === serviceId &&
+            current.professional?.id === professionalId &&
+            dateKey(new Date(current.startsAt)) === selectedDate &&
+            !available.some((item) => item.startsAt === current.startsAt);
+          if (currentStillMatches) {
+            available.push({ startsAt: current.startsAt, endsAt: current.endsAt, professionalId });
+            available.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+          }
+          setSlots(available);
+        }
       } catch (cause) {
         if (active) setFormError(cause instanceof Error ? cause.message : "Falha ao consultar horários.");
       }

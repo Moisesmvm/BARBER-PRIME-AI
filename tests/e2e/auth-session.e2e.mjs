@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const prisma = new PrismaClient();
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error("DATABASE_URL is required for HTTP end-to-end tests.");
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
 const baseUrl = process.env.BARBER_PRIME_TEST_BASE_URL ?? "http://127.0.0.1:3000";
 const bootstrapSecret = process.env.BARBER_PRIME_BOOTSTRAP_SECRET;
 

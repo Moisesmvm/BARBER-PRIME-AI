@@ -170,3 +170,22 @@ Cada marco só muda para VALIDADO quando houver:
 - Não há ainda testes de integração com PostgreSQL real nem teste específico de transições de horário de verão.
 - Não considerar validado até CI concluir TypeScript, ESLint, Prisma validate, testes e build.
 
+
+
+### Atualização — painel administrativo de expediente (2026-12-02)
+
+**Implementado na branch `feat/fundacao-plataforma`:**
+- [x] Endpoint autenticado `GET /api/shops` para listar somente unidades vinculadas ao usuário da sessão.
+- [x] Endpoint `GET /api/shops/{shopId}/schedule` para carregar expediente, pausas e profissionais ativos.
+- [x] Tela responsiva `/agenda/configuracao` com funcionamento semanal da unidade.
+- [x] Configuração de jornada e intervalo individual do profissional selecionado.
+- [x] Cadastro e remoção de bloqueios de folga, férias, feriados e fechamento especial.
+- [x] Navegação lateral para a nova tela.
+- [x] Ajuste para que salvar a jornada de um profissional não apague as jornadas dos demais profissionais da unidade.
+- [x] Correção do contrato de parâmetros da rota de listagem de agendamentos, encontrada durante o build.
+
+**Validação:**
+- CI #68 passou integralmente após a correção do contrato da rota de agendamentos (testes, TypeScript, ESLint, Prisma e build).
+- As alterações posteriores do painel e testes adicionais estão aguardando CI próprio.
+- A tela ainda precisa de homologação manual com sessão e banco de dados configurados.
+- Nenhuma migration foi aplicada ao banco real.

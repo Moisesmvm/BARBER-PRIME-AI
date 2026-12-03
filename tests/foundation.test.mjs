@@ -284,3 +284,14 @@ test("calendar renders and groups appointments using the shop timezone", () => {
   assert.match(page, /dateKeyInTimezone\(item\.startsAt, shop\?\.timezone/);
   assert.match(page, /formatTime\(item\.startsAt, shop\?\.timezone/);
 });
+
+
+test("appointment calendar range requires a valid bounded half-open interval", () => {
+  const route = readFileSync(new URL("../src/app/api/shops/[shopId]/appointments/route.ts", import.meta.url), "utf8");
+  const service = readFileSync(new URL("../src/modules/appointments/appointment.service.ts", import.meta.url), "utf8");
+  assert.match(route, /listRangeSchema/);
+  assert.match(route, /Informe início e fim do período/);
+  assert.match(route, /from >= to/);
+  assert.match(route, /45 \* 24 \* 60 \* 60 \* 1000/);
+  assert.match(service, /filters\.to \? \{ lt: filters\.to \}/);
+});

@@ -305,3 +305,19 @@ test("CI provisions an isolated PostgreSQL database and applies migrations befor
   assert.match(workflow, /npx prisma migrate deploy/);
   assert.match(workflow, /DATABASE_URL: postgresql:\/\/ci:ci@localhost:5432\/barber_prime_ai/);
 });
+
+
+test("PostgreSQL integration suite is guarded and covers cross-shop data isolation", () => {
+  const integration = readFileSync(
+    new URL("./integration/postgres.integration.test.mjs", import.meta.url),
+    "utf8"
+  );
+  assert.match(integration, /RUN_DB_INTEGRATION_TESTS/);
+  assert.match(integration, /assertSafeDatabaseTarget/);
+  assert.match(integration, /shopId: shopA\.id/);
+  assert.match(integration, /shopId: shopB\.id/);
+  assert.match(integration, /scopedLookup/);
+  const workflow = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /Run PostgreSQL integration tests/);
+  assert.match(workflow, /node --test tests\/integration\/\*\.test\.mjs/);
+});

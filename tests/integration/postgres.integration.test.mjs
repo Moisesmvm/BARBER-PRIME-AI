@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 const enabled = process.env.RUN_DB_INTEGRATION_TESTS === "true";
 const databaseUrl = process.env.DATABASE_URL ?? "";
@@ -18,7 +19,7 @@ function assertSafeDatabaseTarget() {
 
 test("PostgreSQL persists tenant data and isolates shop-scoped reads", { skip: !enabled }, async () => {
   assertSafeDatabaseTarget();
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   let organizationA;
   let organizationB;

@@ -2,33 +2,45 @@
 
 Plataforma SaaS para gestão inteligente de barbearias.
 
-## Objetivo
+## Stack inicial
 
-Construir uma plataforma multiempresa para barbearias, com:
+- Next.js App Router + React + TypeScript
+- Tailwind CSS
+- PostgreSQL + Prisma ORM
+- Zod para validação
+- Lucide para ícones
 
-- Painel administrativo e indicadores operacionais.
-- Cadastro de unidades, profissionais, serviços e clientes.
-- Agenda e gestão de atendimentos.
-- Financeiro e controle de estoque.
-- Fidelização e relacionamento com clientes.
-- Consultoria visual com inteligência artificial.
-- Marketing e inteligência comercial.
+## Requisitos
 
-## Princípios do projeto
+- Node.js 20.9 ou superior
+- npm
+- PostgreSQL para executar as operações de banco de dados
 
-1. Isolamento rigoroso dos dados de cada barbearia (multi-tenant).
-2. Segurança, controle de acesso e rastreabilidade desde a fundação.
-3. Interface responsiva, acessível e consistente.
-4. Integrações externas por contratos bem definidos.
-5. Testes automatizados nas funcionalidades críticas.
-6. Nenhuma publicação, cobrança ou ação irreversível sem autorização adequada.
+## Executar localmente
 
-## Estratégia de desenvolvimento
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
 
-O desenvolvimento será incremental: fundação, experiência visual, autenticação e multi-tenancy, operações da barbearia, inteligência artificial e homologação.
+Acesse http://localhost:3000.
 
-Antes de implementar cada módulo, verificar a estrutura existente e preservar todo trabalho válido.
+## Verificações
 
-## Estado inicial
+```powershell
+npm run typecheck
+npm run lint
+npm run db:validate
+npm run build
+```
 
-O repositório foi verificado em 2026-12-02. Está público, sem arquivos, sem commits e sem branches publicados. Este README registra a identidade e os princípios iniciais do projeto.
+Configure `DATABASE_URL` no arquivo `.env` antes de executar comandos que precisem acessar o banco.
+
+## Segurança multiempresa
+
+Os registros operacionais são vinculados a uma barbearia, e a barbearia pertence a uma organização. Toda consulta e mutação futura deve validar o contexto da organização e da unidade no servidor. Não confiar em identificadores enviados pelo navegador como autorização.
+
+## Estado do projeto
+
+A interface inicial usa dados demonstrativos. Autenticação, autorização, operações CRUD, integração real com banco, testes automatizados de domínio e deploy ainda precisam ser implementados e validados.

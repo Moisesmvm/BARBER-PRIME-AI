@@ -1,0 +1,124 @@
+name: Foundation CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: barber_prime_ai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d barber_prime_ai"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ] && git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            npm ci
+          else
+            npm install
+          fi
+      - name: Audit dependency vulnerabilities
+        run: |
+          npm audit --json > npm-audit-report.json || true
+          node -e "const r=require('./npm-audit-report.json'); const v=r.vulnerabilities||{}; for (const [name,item] of Object.entries(v)) console.log(name+': '+item.severity+'; direct='+item.isDirect+'; range='+item.range+'; fix='+JSON.stringify(item.fixAvailable)); console.log('Totals:', JSON.stringify(r.metadata?.vulnerabilities||{}));"
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit-report.json
+          if-no-files-found: warn
+      - name: Generate Prisma Client
+        run: npx prisma generate
+      - name: Apply migrations to ephemeral PostgreSQL
+        run: npx prisma migrate deploy
+      - name: Run PostgreSQL integration tests
+        env:
+          RUN_DB_INTEGRATION_TESTS: "true"
+        run: node --test tests/integration/*.test.mjs
+      - name: Run appointment service integration tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+          NODE_OPTIONS: --conditions=react-server
+        run: npx --yes tsx@4.20.6 --test tests/integration/appointments.integration.test.ts
+      - name: Run tenant authorization integration tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+          NODE_OPTIONS: --conditions=react-server
+        run: npx --yes tsx@4.20.6 --test tests/integration/tenant-authorization.integration.test.ts
+      - name: Run authentication integration tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+          NODE_OPTIONS: --conditions=react-server
+        run: npx --yes tsx@4.20.6 --test tests/integration/authentication.integration.test.ts
+      - name: Run session lifecycle integration tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+          NODE_OPTIONS: --conditions=react-server
+        run: npx --yes tsx@4.20.6 --test tests/integration/session-lifecycle.integration.test.ts
+      - name: Run foundation tests
+        run: npm test
+      - name: Check TypeScript
+        run: npm run typecheck
+      - name: Run ESLint
+        run: npm run lint
+      - name: Validate Prisma schema
+        run: npm run db:validate
+      - name: Build production application
+        run: npm run build
+      - name: Start production server for HTTP tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+          BARBER_PRIME_BOOTSTRAP_SECRET: ci-only-bootstrap-secret-32-characters-minimum
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/barber-prime-next.log 2>&1 &
+          echo $! > /tmp/barber-prime-next.pid
+          for attempt in $(seq 1 30); do
+            status=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/api/auth/session || true)
+            if [ "$status" = "401" ] || [ "$status" = "200" ]; then
+              echo "Production server is responding with HTTP $status."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/barber-prime-next.log
+          exit 1
+      - name: Run authentication HTTP end-to-end tests
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/barber_prime_ai?schema=public
+          BARBER_PRIME_BOOTSTRAP_SECRET: ci-only-bootstrap-secret-32-characters-minimum
+          BARBER_PRIME_TEST_BASE_URL: http://127.0.0.1:3000
+        run: node --test tests/e2e/auth-session.e2e.mjs
+      - name: Enforce dependency security threshold
+        if: always()
+        run: |
+          node -e "const r=require('./npm-audit-report.json'); const v=Object.entries(r.vulnerabilities||{}); const bad=v.filter(([,item])=>['high','critical'].includes(item.severity)); if(bad.length){console.error('Dependências com vulnerabilidades altas/críticas:',bad.map(([name,item])=>name+' ('+item.severity+')').join(', ')); process.exit(1)}"
